@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AI Bill Guardian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f8; --panel:#ffffff; --panel2:#eef2f5; --ink:#101820; --muted:#5b6b7a;
+  --line:#d9e1e8; --accent:#0e7c5b; --accent-ink:#ffffff; --warn:#b45309; --danger:#b3261e;
+  --violet:#5b4bc4; --teal:#0e7c86; --amber-bg:#fdf3e3; --red-bg:#fdecea; --green-bg:#e6f4ee;
+  --code-bg:#101820; --code-ink:#c9f2df; --shadow:0 1px 3px rgba(16,24,32,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1116; --panel:#141c24; --panel2:#1a242f; --ink:#e8eef3; --muted:#94a6b5;
+    --line:#26323e; --accent:#2fbf8f; --accent-ink:#06231a; --warn:#f0a24a; --danger:#ff7a72;
+    --violet:#a79bff; --teal:#4fd1d9; --amber-bg:#2b2113; --red-bg:#2e1715; --green-bg:#123128;
+    --code-bg:#0a0f14; --code-ink:#c9f2df; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=range]){min-height:40px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.12;margin:6px 0 8px;letter-spacing:-.02em}
+h2{font-size:1.3rem;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:1.02rem;margin:0}
+.lede{color:var(--muted);max-width:68ch;margin:0}
+.demo-tag{display:inline-block;background:var(--amber-bg);color:var(--warn);border:1px solid currentColor;
+  border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.kpi .label{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kpi .value{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.35rem,3vw,1.9rem);font-weight:600;margin:4px 0 2px}
+.kpi .sub{font-size:.86rem;color:var(--muted)}
+.kpi.bad .value{color:var(--danger)} .kpi.good .value{color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+section{margin-top:34px}
+.sec-head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.sec-head p{color:var(--muted);margin:0;max-width:70ch}
+.bar-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto;gap:10px;align-items:center;padding:7px 0;font-size:.9rem}
+.bar-track{background:var(--panel2);border-radius:6px;height:14px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:var(--violet)}
+.bar-fill.c2{background:var(--teal)} .bar-fill.c3{background:var(--warn)} .bar-fill.c4{background:var(--danger)}
+.bar-fill.c5{background:var(--accent)} .bar-fill.c6{background:#8a94a6}
+.bar-val{font-family:"IBM Plex Mono",monospace;font-size:.85rem;white-space:nowrap}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.controls input[type=search]{flex:1 1 200px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.controls select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.plan-bar{position:sticky;top:8px;z-index:5;background:var(--ink);color:var(--bg);border-radius:12px;
+  padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.plan-bar .mono{font-weight:600}
+.plan-bar button{background:transparent;color:inherit;border-color:currentColor;min-height:36px;padding:5px 12px}
+.finding{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.finding.in-plan{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.f-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.f-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font-size:.74rem;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.pill.critical{background:var(--red-bg);color:var(--danger);border-color:transparent}
+.pill.high{background:var(--amber-bg);color:var(--warn);border-color:transparent}
+.pill.medium{background:var(--panel2);color:var(--muted)}
+.f-desc{color:var(--muted);margin:8px 0}
+.f-nums{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.9rem;margin:8px 0}
+.f-nums b{font-family:"IBM Plex Mono",monospace}
+.save{color:var(--accent);font-weight:700}
+.f-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.f-actions button{min-height:38px;padding:6px 12px;font-size:.9rem}
+.detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.detail p{margin:0 0 10px;color:var(--muted)}
+.detail p b{color:var(--ink)}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px;overflow-x:auto;
+  font-family:"IBM Plex Mono",monospace;font-size:.82rem;line-height:1.55;margin:0;white-space:pre-wrap;word-break:break-word}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);
+  padding:12px;font-family:"IBM Plex Mono",monospace;font-size:.82rem;resize:vertical}
+.slider-row{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.slider-row:last-of-type{border-bottom:none}
+.slider-row label{font-weight:600;font-size:.95rem}
+.slider-row .hint{grid-column:1/-1;color:var(--muted);font-size:.85rem}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+.sim-out{background:var(--green-bg);border-radius:12px;padding:16px;margin-top:14px}
+.sim-out .big{font-family:"IBM Plex Mono",monospace;font-size:1.7rem;font-weight:600;color:var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.fields label{font-size:.85rem;font-weight:600;color:var(--muted);display:block}
+.fields input{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.step{background:var(--panel2);border-radius:12px;padding:14px;position:relative}
+.step .n{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-weight:600;font-size:.85rem}
+.step p{color:var(--muted);font-size:.88rem;margin:6px 0 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.rule p{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.rule .mono{color:var(--violet);font-size:.82rem}
+.result-item{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;border-bottom:1px dashed var(--line);padding:10px 0}
+.result-item:last-child{border-bottom:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
+footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:760px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:minmax(96px,1fr) 1.4fr auto}
+  .plan-bar{top:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="demo-tag">Demo workspace — sample AI usage, no real account connected</span>
+    <div class="seg" role="group" aria-label="Currency">
+      <button type="button" id="curUSD" aria-pressed="true">USD $</button>
+      <button type="button" id="curINR" aria-pressed="false">INR ₹</button>
+    </div>
+  </div>
+
+  <h1>Your AI bill is leaking. Find where.</h1>
+  <p class="lede">AI Bill Guardian scans model usage logs for the ways companies quietly burn money on AI —
+  duplicate prompts with no cache, flagship models doing mini-model work, agents stuck in loops, bloated context
+  resent on every call, retry storms, idle reserved capacity and untagged dev traffic. Every finding comes with evidence, the money at stake, and the exact fix.</p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Waste by leak type</h2>
+      <p class="lede" style="font-size:.9rem;margin-bottom:8px">Recoverable savings per month, grouped by cause.</p>
+      <div id="catChart"></div>
+    </div>
+    <div class="card">
+      <h2>Spend by model tier</h2>
+      <p class="lede" style="font-size:.9rem;margin-bottom:8px">Where the demo bill actually goes — and how much of the flagship spend is simple work.</p>
+      <div id="modelChart"></div>
+      <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="modelNote"></p>
+    </div>
+  </div>
+
+  <section id="findings">
+    <div class="sec-head">
+      <div>
+        <h2>Findings</h2>
+        <p>Ranked by money. Add findings to your savings plan and watch the total update live.</p>
+      </div>
+      <div class="seg">
+        <button type="button" id="csvBtn">Download CSV</button>
+        <button type="button" id="slackBtn">Copy Slack summary</button>
+      </div>
+    </div>
+
+    <div class="plan-bar" aria-live="polite">
+      <span>Savings plan: <span class="mono" id="planCount">0 findings</span> ·
+        <span class="mono" id="planSave">$0/mo</span> ·
+        <span class="mono" id="planYear">$0/yr</span></span>
+      <span class="seg">
+        <button type="button" id="planAll">Add all</button>
+        <button type="button" id="planClear">Clear</button>
+      </span>
+    </div>
+
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search findings, teams, models…" aria-label="Search findings">
+      <select id="catFilter" aria-label="Filter by leak type"><option value="">All leak types</option></select>
+      <select id="sevFilter" aria-label="Filter by severity">
+        <option value="">All severities</option><option value="critical">Critical</option>
+        <option value="high">High</option><option value="medium">Medium</option>
+      </select>
+      <select id="sortSel" aria-label="Sort findings">
+        <option value="save">Sort: biggest saving</option>
+        <option value="cost">Sort: biggest cost</option>
+        <option value="conf">Sort: confidence</option>
+      </select>
+    </div>
+
+    <div id="findingList"></div>
+    <p class="empty" id="noResults" hidden>No findings match those filters. Try clearing the search.</p>
+  </section>
+
+  <section id="simulator">
+    <div class="sec-head">
+      <div>
+        <h2>What-if simulator</h2>
+        <p>Drag the levers. Each one maps to a real guardrail you can switch on this week.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="slider-row">
+        <label for="simCache">Prompt cache hit rate</label><span class="mono" id="simCacheVal">60%</span>
+        <input type="range" id="simCache" min="0" max="95" value="60">
+        <span class="hint">Share of repeat prompts served from cache instead of the model.</span>
+      </div>
+      <div class="slider-row">
+        <label for="simRoute">Simple tasks routed to a mini model</label><span class="mono" id="simRouteVal">70%</span>
+        <input type="range" id="simRoute" min="0" max="100" value="70">
+        <span class="hint">Classification, extraction and short replies don't need the flagship.</span>
+      </div>
+      <div class="slider-row">
+        <label for="simLoop">Agent loop cap (max iterations)</label><span class="mono" id="simLoopVal">25</span>
+        <input type="range" id="simLoop" min="5" max="200" value="25">
+        <span class="hint">Hard stop per agent run. Today the worst run hit 214 iterations.</span>
+      </div>
+      <div class="slider-row">
+        <label for="simCtx">Context trimmed before sending</label><span class="mono" id="simCtxVal">40%</span>
+        <input type="range" id="simCtx" min="0" max="80" value="40">
+        <span class="hint">Summarise old turns instead of resending the whole history every call.</span>
+      </div>
+      <div class="sim-out" aria-live="polite">
+        Projected saving <div class="big" id="simSave">$0/mo</div>
+        <span id="simSub" style="color:var(--muted)"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="analyzer">
+    <div class="sec-head">
+      <div>
+        <h2>Analyse your own logs</h2>
+        <p>Paste usage logs as JSON or CSV — analysis runs entirely in your browser, nothing is uploaded and no API key is needed.
+        Recognised fields: <span class="mono">model, prompt / prompt_hash, input_tokens, output_tokens, session_id, status</span>.</p>
+      </div>
+      <button type="button" id="sampleBtn">Load sample logs</button>
+    </div>
+    <div class="card">
+      <textarea id="logInput" aria-label="Paste AI usage logs as JSON or CSV"
+        placeholder='[{"model":"flagship-1","prompt_hash":"faq-refund","input_tokens":420,"output_tokens":90,"session_id":"s1","status":"ok"}, …]'></textarea>
+      <div class="f-actions">
+        <button type="button" class="primary" id="analyzeBtn">Analyse logs</button>
+        <button type="button" id="clearLogBtn">Clear</button>
+      </div>
+      <div id="analyzeOut" style="margin-top:14px" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="guardrails">
+    <div class="sec-head">
+      <div>
+        <h2>Guardrail config generator</h2>
+        <p>Set your limits, get a ready-to-commit config for your AI gateway or proxy layer.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fields">
+        <div><label for="gBudget">Monthly budget (USD)</label><input type="number" id="gBudget" value="5000" min="1"></div>
+        <div><label for="gAlert">Alert at (% of budget)</label><input type="number" id="gAlert" value="80" min="1" max="100"></div>
+        <div><label for="gIter">Max agent iterations</label><input type="number" id="gIter" value="25" min="1"></div>
+        <div><label for="gUser">Per-user daily cap (USD)</label><input type="number" id="gUser" value="5" min="0" step="0.5"></div>
+        <div><label for="gCtx">Max input tokens / call</label><input type="number" id="gCtx" value="8000" min="100" step="100"></div>
+      </div>
+      <pre id="guardOut" aria-label="Generated guardrail configuration"></pre>
+      <div class="f-actions"><button type="button" class="primary" id="copyGuard">Copy config</button></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="sec-head">
+      <div>
+        <h2>How it works in production</h2>
+        <p>The demo above runs the same rules engine you'd deploy behind your own gateway.</p>
+      </div>
+    </div>
+    <div class="arch">
+      <div class="step"><span class="n">01 · GATEWAY</span><h3>One door for every call</h3>
+        <p>All apps call models through a proxy (LiteLLM, Portkey, or your own) that logs model, tokens, prompt hash, session and team.</p></div>
+      <div class="step"><span class="n">02 · DETECT</span><h3>Rules scan the logs</h3>
+        <p>Hourly job flags duplicates, overkill models, loops, context bloat and retry storms with the rules below.</p></div>
+      <div class="step"><span class="n">03 · ALERT</span><h3>Money, not metrics</h3>
+        <p>Slack alert names the team, the leak and the dollars — "support-bot burned $212 on duplicate FAQ prompts today."</p></div>
+      <div class="step"><span class="n">04 · GUARD</span><h3>Stop it automatically</h3>
+        <p>Cache, model routing, iteration caps and budget kill-switches enforce the fix so the leak can't reopen.</p></div>
+    </div>
+
+    <h2 style="margin:26px 0 12px">Detection rules</h2>
+    <div class="rules">
+      <div class="rule"><span class="mono">RULE duplicate-prompt</span><h3>Same prompt, paid again</h3>
+        <p>Identical prompt hash seen 10+ times with no cache hit. Fix: exact + semantic cache with a TTL.</p></div>
+      <div class="rule"><span class="mono">RULE overkill-model</span><h3>Flagship doing mini work</h3>
+        <p>Short input and output on the most expensive tier, especially classification/extraction shapes. Fix: route by task.</p></div>
+      <div class="rule"><span class="mono">RULE agent-loop</span><h3>Agent going in circles</h3>
+        <p>One session over the iteration cap, or the same tool call repeated. Fix: max iterations + no-progress detector.</p></div>
+      <div class="rule"><span class="mono">RULE context-bloat</span><h3>History resent every call</h3>
+        <p>Input tokens grow turn after turn while output stays flat. Fix: summarise, truncate, retrieve only what's needed.</p></div>
+      <div class="rule"><span class="mono">RULE retry-storm</span><h3>Failures that still bill</h3>
+        <p>Repeated failed/timeout calls from the same client with no backoff. Fix: exponential backoff + circuit breaker.</p></div>
+      <div class="rule"><span class="mono">RULE batch-eligible</span><h3>Realtime price, batch job</h3>
+        <p>Overnight/offline jobs paying realtime rates. Fix: batch API, typically half price for 24h turnaround.</p></div>
+      <div class="rule"><span class="mono">RULE idle-capacity</span><h3>Reserved, but barely used</h3>
+        <p>Provisioned throughput under ~30% utilisation for weeks. Fix: drop to on-demand until demand is sustained.</p></div>
+      <div class="rule"><span class="mono">RULE untagged-spend</span><h3>Nobody owns this traffic</h3>
+        <p>Calls with no team/environment tag, or dev traffic on prod keys. Fix: per-environment keys with hard caps.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    Built as a portfolio project: demo figures are sample data, and the log analyser uses illustrative per-token
+    pricing — swap in your provider's current rates before quoting savings. Currency toggle uses a fixed ₹83/$ demo rate.
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var INR = 83, currency = "USD";
+function money(usd){
+  if(currency === "INR") return "₹" + Math.round(usd * INR).toLocaleString("en-IN");
+  return "$" + Math.round(usd).toLocaleString("en-US");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastTimer;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){t.classList.remove("show");}, 2600);
+}
+function copyText(text, msg){
+  function done(){ toast(msg); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy failed — select and copy manually."); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- Demo data: one month of sample AI usage ---------- */
+var MONTHLY_BILL = 32400; /* total demo AI spend / month */
+var FINDINGS = [
+ {id:"f1", title:"Support bot re-answers the same 40 FAQs, uncached", cat:"Duplicate prompts", sev:"critical",
+  team:"support-bot", model:"flagship-1", calls:"184,200 calls/mo", cost:3210, save:2889, conf:96,
+  desc:"The top 40 FAQ prompts account for 71% of support-bot traffic. Every repeat is a fresh flagship call — no exact or semantic cache anywhere in the path.",
+  evidence:"Prompt-hash analysis: 131k of 184k calls are exact repeats; median answer is identical. A cache with a 24h TTL would serve ~90% of them.",
+  fix:"Add an exact-match cache keyed on the normalised prompt hash in front of the model, with a semantic layer for near-duplicates.",
+  code:"cache_key = sha256(normalise(prompt))\nif hit := redis.get(cache_key):\n    return hit                      # $0, ~5ms\nanswer = model.call(prompt)\nredis.set(cache_key, answer, ex=86400)"},
+ {id:"f2", title:"Ticket classification running on the flagship model", cat:"Overkill model", sev:"critical",
+  team:"support-ops", model:"flagship-1 → mini-1", calls:"412,000 calls/mo", cost:2470, save:2223, conf:94,
+  desc:"Classifying tickets into 9 categories with a 60-token input and a 3-token output — on the most expensive tier available.",
+  evidence:"Input/output shape matches a classification task; a mini model scored 98.2% agreement on a 2,000-ticket sample.",
+  fix:"Route by task type at the gateway: classification, extraction and tagging go to the mini tier by default.",
+  code:"ROUTES = {\"classify\": \"mini-1\", \"extract\": \"mini-1\",\n          \"draft\": \"flagship-1\"}\nmodel = ROUTES.get(task, \"mini-1\")"},
+ {id:"f3", title:"Research agent looped 214 iterations overnight", cat:"Agent loops", sev:"critical",
+  team:"research-agent", model:"flagship-1", calls:"37 runaway runs/mo", cost:1985, save:1740, conf:99,
+  desc:"No iteration cap and no no-progress check. One run repeated the same search tool call 96 times before a human noticed in the morning.",
+  evidence:"Session trace: identical tool + arguments repeated; cost per run $41–$118 vs a healthy median of $2.30.",
+  fix:"Hard iteration cap, repeat-call detector, and a per-run dollar budget that kills the run and alerts.",
+  code:"for step in range(MAX_STEPS=25):\n    if seen_before(tool_call): break   # no progress\n    if run_cost > RUN_BUDGET_USD: kill_and_alert()"},
+ {id:"f4", title:"Chat history resent in full on every turn", cat:"Context bloat", sev:"high",
+  team:"copilot-chat", model:"flagship-1", calls:"96,500 calls/mo", cost:2640, save:1320, conf:91,
+  desc:"Average input is 11,800 tokens and grows every turn, while output stays ~180 tokens. The model re-reads the entire conversation to answer 'and tomorrow?'.",
+  evidence:"Input tokens per session grow linearly with turns; 63% of input is turns older than the last 6.",
+  fix:"Summarise turns older than a sliding window; retrieve only relevant chunks for document questions.",
+  code:"context = summarise(history[:-6]) + history[-6:]\n# 11,800 → ~3,900 avg input tokens"},
+ {id:"f5", title:"4,200-token system prompt on every single call", cat:"Context bloat", sev:"high",
+  team:"all apps", model:"flagship-1 + mini-1", calls:"1.1M calls/mo", cost:1730, save:1211, conf:93,
+  desc:"One shared system prompt carries examples for features most calls never use. It is billed 1.1 million times a month.",
+  evidence:"Prompt audit: 58% of the system prompt is few-shot examples for 3 of 14 intents.",
+  fix:"Split into a lean core prompt + per-intent examples injected only when routed; enable provider prompt caching for the static prefix.",
+  code:"system = CORE_PROMPT + EXAMPLES[intent]  # ~900 tokens\n# static prefix → provider prompt cache (~90% cheaper)"},
+ {id:"f6", title:"Retry storm: timeouts retried instantly, 8× each", cat:"Retry storms", sev:"high",
+  team:"billing-sync", model:"mini-1", calls:"58,000 failed calls/mo", cost:640, save:576, conf:97,
+  desc:"On timeout the client retries immediately up to 8 times. During one provider slowdown this multiplied traffic 6× and paid for every attempt.",
+  evidence:"Failure logs cluster in 11 incidents; retry gaps under 200ms; no jitter, no circuit breaker.",
+  fix:"Exponential backoff with jitter, max 3 retries, circuit breaker that pauses the job instead of hammering.",
+  code:"@retry(max=3, backoff=exp_jitter(base=1s, cap=30s))\ndef call_model(...): ...\nbreaker = CircuitBreaker(fail_max=20, reset=120s)"},
+ {id:"f7", title:"Nightly report generation paying realtime prices", cat:"Batch-eligible", sev:"medium",
+  team:"analytics", model:"flagship-1", calls:"22,400 calls/mo", cost:1180, save:590, conf:98,
+  desc:"Reports generated at 2 AM for a 9 AM deadline, sent one-by-one through the realtime API.",
+  evidence:"All calls land 01:00–03:30 with no user waiting; batch APIs typically charge ~50% for 24h turnaround.",
+  fix:"Move to the provider batch endpoint; keep realtime only for the interactive preview.",
+  code:"batch = client.batches.create(\n    input_file=reports_jsonl, endpoint=\"/v1/chat\")\n# ~50% cheaper, results by morning"},
+ {id:"f8", title:"Same documents re-embedded every night", cat:"Duplicate prompts", sev:"medium",
+  team:"search-index", model:"embed-1", calls:"310,000 docs/mo", cost:520, save:442, conf:95,
+  desc:"The full corpus is re-embedded nightly even though ~85% of documents never change between runs.",
+  evidence:"Content hashes match the previous run for 85% of documents; embeddings are deterministic for identical text.",
+  fix:"Hash each document, embed only new/changed ones, reuse stored vectors for the rest.",
+  code:"h = sha256(doc.text)\nif h not in vector_store.hashes:\n    vector_store.upsert(embed(doc), hash=h)"},
+ {id:"f9", title:"Verbose summaries: no max_tokens, 3× the needed output", cat:"Overkill model", sev:"medium",
+  team:"meeting-notes", model:"flagship-1", calls:"18,900 calls/mo", cost:890, save:534, conf:88,
+  desc:"Summaries average 1,450 output tokens; users read the first screen. Output tokens are the expensive side of the bill.",
+  evidence:"UI analytics: 82% of sessions never scroll past 400 tokens of the summary.",
+  fix:"Cap max_tokens, ask for structured bullets, offer 'expand' on demand instead of by default.",
+  code:"model.call(prompt, max_tokens=450)\n# \"5 bullets, then action items\" in the prompt"},
+ {id:"f10", title:"Dev & test traffic on the production API key", cat:"Untagged spend", sev:"medium",
+  team:"engineering", model:"flagship-1", calls:"41,000 calls/mo", cost:760, save:684, conf:90,
+  desc:"Load tests and prompt experiments run against prod keys, so they're invisible in the bill until month-end.",
+  evidence:"Calls tagged env=dev in headers but billed to the prod project; includes two load-test spikes.",
+  fix:"Separate keys per environment with hard monthly caps; dev defaults to the mini tier.",
+  code:"keys: prod (cap $15k) · staging (cap $500) · dev (cap $100)\n# gateway rejects over-cap keys, alerts at 80%"},
+ {id:"f11", title:"Provisioned throughput idling at 9% utilisation", cat:"Idle capacity", sev:"high",
+  team:"platform", model:"flagship-1 (provisioned)", calls:"24/7 reserved", cost:2400, save:1680, conf:92,
+  desc:"Reserved capacity bought for a launch spike that ended two months ago. On-demand would cover current traffic for a third of the price.",
+  evidence:"Utilisation p95 is 14%; even peak hour fits inside on-demand rate limits.",
+  fix:"Drop to on-demand now; re-reserve only when sustained utilisation passes ~60%.",
+  code:"# provisioned: $2,400/mo flat at 9% use\n# on-demand equivalent: ~$720/mo"},
+ {id:"f12", title:"Same marketing image regenerated 300+ times", cat:"Duplicate prompts", sev:"medium",
+  team:"marketing", model:"image-1", calls:"9,600 images/mo", cost:480, save:384, conf:89,
+  desc:"Identical image prompts from the campaign tool, each billed as a fresh generation at the largest size.",
+  evidence:"Prompt-hash repeats: 31% of generations; default size is 2048px though placements render at 800px.",
+  fix:"Cache by prompt hash, default to placement size, upscale only the approved final.",
+  code:"key = sha256(prompt + size)\nimg = cache.get(key) or generate(prompt, size=\"1024\")"}
+];
+var MODEL_SPEND = [
+  {label:"flagship-1", usd:19800, cls:"c4"},
+  {label:"mini-1", usd:5600, cls:"c5"},
+  {label:"embed-1", usd:1500, cls:"c2"},
+  {label:"image-1", usd:850, cls:"c3"},
+  {label:"Provisioned capacity", usd:2400, cls:""},
+  {label:"Other / untagged", usd:2250, cls:"c6"}
+];
+
+var plan = {};       /* id -> true */
+var openDetail = {}; /* id -> true */
+
+function totalSave(){ return FINDINGS.reduce(function(s,f){return s+f.save;},0); }
+function planSave(){ return FINDINGS.reduce(function(s,f){return s+(plan[f.id]?f.save:0);},0); }
+function planCount(){ return FINDINGS.filter(function(f){return plan[f.id];}).length; }
+
+function renderKpis(){
+  var save = totalSave();
+  var pct = Math.round(save / MONTHLY_BILL * 100);
+  document.getElementById("kpis").innerHTML =
+    kpi("", "Monthly AI bill", money(MONTHLY_BILL), "demo workspace, all teams") +
+    kpi("bad", "Recoverable waste", money(save) + "/mo", pct + "% of the bill is avoidable") +
+    kpi("good", "Annual saving", money(save * 12), "if every finding is fixed") +
+    kpi("", "Findings", FINDINGS.length + " leaks", FINDINGS.filter(function(f){return f.sev==="critical";}).length + " critical · avg confidence " +
+      Math.round(FINDINGS.reduce(function(s,f){return s+f.conf;},0)/FINDINGS.length) + "%");
+}
+function kpi(cls,label,value,sub){
+  return '<div class="kpi '+cls+'"><div class="label">'+label+'</div><div class="value">'+value+'</div><div class="sub">'+sub+'</div></div>';
+}
+
+function renderCharts(){
+  var cats = {};
+  FINDINGS.forEach(function(f){ cats[f.cat] = (cats[f.cat]||0) + f.save; });
+  var catList = Object.keys(cats).map(function(k){return {label:k, usd:cats[k]};})
+    .sort(function(a,b){return b.usd-a.usd;});
+  var classes = ["c4","","c3","c2","c5","c6"];
+  document.getElementById("catChart").innerHTML = bars(catList, classes);
+  document.getElementById("modelChart").innerHTML = bars(MODEL_SPEND, null);
+  var flagshipWaste = FINDINGS.filter(function(f){return f.model.indexOf("flagship")===0;})
+    .reduce(function(s,f){return s+f.save;},0);
+  document.getElementById("modelNote").textContent =
+    "Flagship tier is " + Math.round(MODEL_SPEND[0].usd/MONTHLY_BILL*100) + "% of spend, and " + money(flagshipWaste) +
+    "/mo of the recoverable waste sits on it — mostly simple work that a mini model or a cache handles fine.";
+}
+function bars(list, classes){
+  var max = Math.max.apply(null, list.map(function(x){return x.usd;}));
+  return list.map(function(x,i){
+    var cls = x.cls !== undefined && x.cls !== null && classes === null ? x.cls : (classes ? classes[i % classes.length] : "");
+    return '<div class="bar-row"><span>'+esc(x.label)+'</span>' +
+      '<span class="bar-track"><span class="bar-fill '+cls+'" style="display:block;width:'+Math.max(3,Math.round(x.usd/max*100))+'%"></span></span>' +
+      '<span class="bar-val">'+money(x.usd)+'</span></div>';
+  }).join("");
+}
+
+function visibleFindings(){
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  var cat = document.getElementById("catFilter").value;
+  var sev = document.getElementById("sevFilter").value;
+  var sort = document.getElementById("sortSel").value;
+  var list = FINDINGS.filter(function(f){
+    if(cat && f.cat !== cat) return false;
+    if(sev && f.sev !== sev) return false;
+    if(q && (f.title+" "+f.team+" "+f.model+" "+f.cat).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  list.sort(function(a,b){
+    if(sort === "cost") return b.cost - a.cost;
+    if(sort === "conf") return b.conf - a.conf;
+    return b.save - a.save;
+  });
+  return list;
+}
+
+function renderFindings(){
+  var list = visibleFindings();
+  document.getElementById("noResults").hidden = list.length > 0;
+  document.getElementById("findingList").innerHTML = list.map(function(f){
+    var inPlan = !!plan[f.id], open = !!openDetail[f.id];
+    var html = '<article class="finding'+(inPlan?" in-plan":"")+'">' +
+      '<div class="f-top"><div class="f-title"><h3>'+esc(f.title)+'</h3>' +
+      '<span class="pill '+f.sev+'">'+f.sev+'</span><span class="pill">'+esc(f.cat)+'</span></div></div>' +
+      '<p class="f-desc">'+esc(f.desc)+'</p>' +
+      '<div class="f-nums">' +
+        '<span>Team <b>'+esc(f.team)+'</b></span>' +
+        '<span>Model <b>'+esc(f.model)+'</b></span>' +
+        '<span>Volume <b>'+esc(f.calls)+'</b></span>' +
+        '<span>Cost <b>'+money(f.cost)+'/mo</b></span>' +
+        '<span class="save">Save '+money(f.save)+'/mo</span>' +
+        '<span>Confidence <b>'+f.conf+'%</b></span>' +
+      '</div>' +
+      '<div class="f-actions">' +
+        '<button type="button" data-plan="'+f.id+'" aria-pressed="'+inPlan+'">'+(inPlan?"✓ In savings plan":"Add to plan")+'</button>' +
+        '<button type="button" data-detail="'+f.id+'" aria-expanded="'+open+'">'+(open?"Hide evidence & fix":"Evidence & fix")+'</button>' +
+      '</div>';
+    if(open){
+      html += '<div class="detail">' +
+        '<p><b>Evidence:</b> '+esc(f.evidence)+'</p>' +
+        '<p><b>Fix:</b> '+esc(f.fix)+'</p>' +
+        '<pre>'+esc(f.code)+'</pre>' +
+        '<div class="f-actions"><button type="button" data-copy="'+f.id+'">Copy fix snippet</button></div>' +
+        '</div>';
+    }
+    return html + '</article>';
+  }).join("");
+  renderPlanBar();
+}
+function renderPlanBar(){
+  document.getElementById("planCount").textContent = planCount() + (planCount()===1?" finding":" findings");
+  document.getElementById("planSave").textContent = money(planSave()) + "/mo";
+  document.getElementById("planYear").textContent = money(planSave()*12) + "/yr";
+}
+
+document.getElementById("findingList").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if(!btn) return;
+  if(btn.dataset.plan){ var id = btn.dataset.plan; plan[id] = !plan[id]; if(!plan[id]) delete plan[id]; renderFindings(); }
+  else if(btn.dataset.detail){ var d = btn.dataset.detail; openDetail[d] = !openDetail[d]; renderFindings(); }
+  else if(btn.dataset.copy){
+    var f = FINDINGS.filter(function(x){return x.id===btn.dataset.copy;})[0];
+    if(f) copyText(f.code, "Fix snippet copied.");
+  }
+});
+["search","catFilter","sevFilter","sortSel"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", renderFindings);
+  document.getElementById(id).addEventListener("change", renderFindings);
+});
+document.getElementById("planAll").addEventListener("click", function(){
+  FINDINGS.forEach(function(f){ plan[f.id] = true; }); renderFindings(); toast("All findings added to the plan.");
+});
+document.getElementById("planClear").addEventListener("click", function(){
+  plan = {}; renderFindings();
+});
+
+/* category filter options */
+(function(){
+  var cats = [];
+  FINDINGS.forEach(function(f){ if(cats.indexOf(f.cat) === -1) cats.push(f.cat); });
+  var sel = document.getElementById("catFilter");
+  cats.sort().forEach(function(c){
+    var o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o);
+  });
+})();
+
+/* ---------- currency ---------- */
+function setCurrency(c){
+  currency = c;
+  document.getElementById("curUSD").setAttribute("aria-pressed", c==="USD");
+  document.getElementById("curINR").setAttribute("aria-pressed", c==="INR");
+  renderKpis(); renderCharts(); renderFindings(); renderSim();
+}
+document.getElementById("curUSD").addEventListener("click", function(){ setCurrency("USD"); });
+document.getElementById("curINR").addEventListener("click", function(){ setCurrency("INR"); });
+
+/* ---------- export ---------- */
+document.getElementById("csvBtn").addEventListener("click", function(){
+  var rows = [["title","leak_type","severity","team","model","volume","cost_usd_month","saving_usd_month","confidence_pct","in_plan"]];
+  FINDINGS.forEach(function(f){
+    rows.push([f.title,f.cat,f.sev,f.team,f.model,f.calls,f.cost,f.save,f.conf,plan[f.id]?"yes":"no"]);
+  });
+  var csv = rows.map(function(r){
+    return r.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(",");
+  }).join("\n");
+  var blob = new Blob([csv], {type:"text/csv"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "ai-bill-guardian-findings.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast("CSV downloaded.");
+});
+document.getElementById("slackBtn").addEventListener("click", function(){
+  var chosen = FINDINGS.filter(function(f){return plan[f.id];});
+  var list = chosen.length ? chosen : FINDINGS.slice().sort(function(a,b){return b.save-a.save;}).slice(0,5);
+  var save = chosen.length ? planSave() : totalSave();
+  var lines = ["*AI Bill Guardian — waste report*",
+    "Monthly AI bill: " + money(MONTHLY_BILL) + " · recoverable: " + money(save) + "/mo (" + money(save*12) + "/yr)",
+    chosen.length ? "Savings plan:" : "Top leaks:"];
+  list.forEach(function(f){ lines.push("• " + f.title + " — save " + money(f.save) + "/mo (" + f.team + ")"); });
+  copyText(lines.join("\n"), "Slack summary copied.");
+});
+
+/* ---------- simulator ---------- */
+function catSave(cat){ return FINDINGS.filter(function(f){return f.cat===cat;}).reduce(function(s,f){return s+f.save;},0); }
+function renderSim(){
+  var cache = +document.getElementById("simCache").value;
+  var route = +document.getElementById("simRoute").value;
+  var loop  = +document.getElementById("simLoop").value;
+  var ctx   = +document.getElementById("simCtx").value;
+  document.getElementById("simCacheVal").textContent = cache + "%";
+  document.getElementById("simRouteVal").textContent = route + "%";
+  document.getElementById("simLoopVal").textContent = loop;
+  document.getElementById("simCtxVal").textContent = ctx + "%";
+  /* each lever captures a share of its leak category's maximum saving */
+  var dupMax = catSave("Duplicate prompts");
+  var overMax = catSave("Overkill model");
+  var loopMax = catSave("Agent loops");
+  var ctxMax = catSave("Context bloat");
+  var loopShare = Math.max(0, Math.min(1, (214 - loop) / (214 - 10))); /* 214 = worst run today */
+  var save = dupMax * (cache/95) + overMax * (route/100) + loopMax * loopShare + ctxMax * (ctx/80);
+  document.getElementById("simSave").textContent = money(save) + "/mo";
+  document.getElementById("simSub").textContent =
+    money(save*12) + " a year — " + Math.round(save/MONTHLY_BILL*100) + "% off the current " + money(MONTHLY_BILL) +
+    "/mo bill, from these four levers alone.";
+}
+["simCache","simRoute","simLoop","simCtx"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", renderSim);
+});
+
+/* ---------- log analyser ---------- */
+/* Illustrative demo pricing, USD per 1M tokens [input, output] */
+var PRICING = [
+  {match:/flagship|gpt-4|opus|large/i, label:"flagship tier", inp:5, out:15},
+  {match:/mini|haiku|flash|small/i, label:"mini tier", inp:0.15, out:0.6},
+  {match:/embed/i, label:"embedding", inp:0.02, out:0},
+  {match:/image/i, label:"image", inp:0, out:0, perCall:0.04}
+];
+function priceFor(model){
+  for(var i=0;i<PRICING.length;i++) if(PRICING[i].match.test(model||"")) return PRICING[i];
+  return {label:"mid tier (assumed)", inp:1, out:3};
+}
+function callCost(r){
+  var p = priceFor(r.model);
+  if(p.perCall) return p.perCall;
+  return ((+r.input_tokens||0) * p.inp + (+r.output_tokens||0) * p.out) / 1e6;
+}
+function parseLogs(text){
+  text = text.trim();
+  if(!text) return null;
+  if(text[0] === "[" || text[0] === "{"){
+    var data = JSON.parse(text);
+    if(!Array.isArray(data)) data = [data];
+    return data;
+  }
+  var lines = text.split(/\r?\n/).filter(function(l){return l.trim();});
+  if(lines.length < 2) throw new Error("CSV needs a header row plus at least one data row.");
+  var head = lines[0].split(",").map(function(h){return h.trim().toLowerCase();});
+  return lines.slice(1).map(function(line){
+    var cells = line.split(",");
+    var row = {};
+    head.forEach(function(h,i){ row[h] = (cells[i]||"").trim(); });
+    return row;
+  });
+}
+function normalise(r){
+  return {
+    model: r.model || r.model_name || "unknown",
+    prompt: r.prompt_hash || r.prompt || r.input || "",
+    input_tokens: +(r.input_tokens || r.prompt_tokens || r.tokens_in || 0),
+    output_tokens: +(r.output_tokens || r.completion_tokens || r.tokens_out || 0),
+    session_id: r.session_id || r.session || r.trace_id || "",
+    status: String(r.status || "ok").toLowerCase()
+  };
+}
+function analyse(rows){
+  rows = rows.map(normalise);
+  var total = rows.reduce(function(s,r){return s+callCost(r);},0);
+  var results = [];
+
+  /* duplicates */
+  var byPrompt = {};
+  rows.forEach(function(r){ if(r.prompt) (byPrompt[r.prompt] = byPrompt[r.prompt] || []).push(r); });
+  var dupCalls = 0, dupSave = 0, dupGroups = 0;
+  Object.keys(byPrompt).forEach(function(k){
+    var g = byPrompt[k];
+    if(g.length > 1){
+      dupGroups++; dupCalls += g.length - 1;
+      dupSave += g.slice(1).reduce(function(s,r){return s+callCost(r);},0) * 0.95;
+    }
+  });
+  if(dupCalls) results.push({rule:"duplicate-prompt", save:dupSave,
+    text:dupCalls + " repeat calls across " + dupGroups + " identical prompts. A cache serves these for ~$0."});
+
+  /* overkill model: flagship tier, tiny in/out */
+  var over = rows.filter(function(r){
+    return priceFor(r.model).label === "flagship tier" && r.input_tokens <= 800 && r.output_tokens <= 200;
+  });
+  if(over.length){
+    var overSave = over.reduce(function(s,r){return s+callCost(r);},0) * 0.9;
+    results.push({rule:"overkill-model", save:overSave,
+      text:over.length + " short calls on the flagship tier (≤800 in / ≤200 out tokens). A mini model typically handles these at ~1/10 the price."});
+  }
+
+  /* agent loops: long sessions */
+  var bySession = {};
+  rows.forEach(function(r){ if(r.session_id) (bySession[r.session_id] = bySession[r.session_id] || []).push(r); });
+  var loopSessions = 0, loopSave = 0, worst = 0;
+  Object.keys(bySession).forEach(function(k){
+    var g = bySession[k];
+    worst = Math.max(worst, g.length);
+    if(g.length > 25){
+      loopSessions++;
+      loopSave += g.slice(25).reduce(function(s,r){return s+callCost(r);},0);
+    }
+  });
+  if(loopSessions) results.push({rule:"agent-loop", save:loopSave,
+    text:loopSessions + " session(s) over 25 calls (worst: " + worst + "). Capping iterations at 25 recovers the excess."});
+
+  /* context bloat */
+  var bloated = rows.filter(function(r){ return r.input_tokens > 8000; });
+  if(bloated.length){
+    var bloatSave = bloated.reduce(function(s,r){
+      var p = priceFor(r.model);
+      return s + (r.input_tokens * 0.4 * p.inp) / 1e6;
+    },0);
+    results.push({rule:"context-bloat", save:bloatSave,
+      text:bloated.length + " calls with >8,000 input tokens. Trimming/summarising 40% of that context saves the estimate shown."});
+  }
+
+  /* failed calls */
+  var failed = rows.filter(function(r){ return /fail|error|timeout/.test(r.status); });
+  if(failed.length){
+    var failSave = failed.reduce(function(s,r){return s+callCost(r);},0);
+    results.push({rule:"retry-storm", save:failSave,
+      text:failed.length + " failed/timeout calls in the sample. Backoff + a circuit breaker stops paying for repeated failures."});
+  }
+
+  results.sort(function(a,b){return b.save-a.save;});
+  return {rows:rows.length, total:total, results:results,
+          save:results.reduce(function(s,r){return s+r.save;},0)};
+}
+document.getElementById("analyzeBtn").addEventListener("click", function(){
+  var out = document.getElementById("analyzeOut");
+  var text = document.getElementById("logInput").value;
+  if(!text.trim()){ out.innerHTML = '<p class="empty">Paste some logs first — or load the sample.</p>'; return; }
+  try{
+    var rows = parseLogs(text);
+    var a = analyse(rows);
+    var pct = a.total > 0 ? Math.round(a.save / a.total * 100) : 0;
+    var html = '<p><b>' + a.rows + ' calls</b> · estimated cost of sample <b class="mono">' +
+      money(a.total) + '</b> · recoverable <b class="mono save">' + money(a.save) + '</b> (' + pct + '%)</p>';
+    if(!a.results.length){
+      html += '<p class="empty">No leaks detected in this sample. Clean logs — or too small a sample to tell.</p>';
+    } else {
+      html += a.results.map(function(r){
+        return '<div class="result-item"><span><span class="mono" style="color:var(--violet)">' + esc(r.rule) +
+          '</span><br>' + esc(r.text) + '</span><b class="mono save">' + money(r.save) + '</b></div>';
+      }).join("");
+      html += '<p style="color:var(--muted);font-size:.86rem">Estimates use illustrative demo pricing per model tier — swap in your provider rates for exact figures. Scale the sample to a month to compare with the dashboard above.</p>';
+    }
+    out.innerHTML = html;
+  }catch(err){
+    out.innerHTML = '<p class="empty">Could not parse that: ' + esc(err.message) +
+      '<br>Expected a JSON array or CSV with a header row.</p>';
+  }
+});
+document.getElementById("clearLogBtn").addEventListener("click", function(){
+  document.getElementById("logInput").value = "";
+  document.getElementById("analyzeOut").innerHTML = "";
+});
+document.getElementById("sampleBtn").addEventListener("click", function(){
+  var rows = [], i;
+  for(i=0;i<60;i++) rows.push({model:"flagship-1", prompt_hash:"faq-refund-policy", input_tokens:420, output_tokens:110, session_id:"web-"+i, status:"ok"});
+  for(i=0;i<45;i++) rows.push({model:"flagship-1", prompt_hash:"classify-ticket-"+i, input_tokens:60, output_tokens:3, session_id:"ops-"+i, status:"ok"});
+  for(i=0;i<80;i++) rows.push({model:"flagship-1", prompt_hash:"agent-step-"+i, input_tokens:5200+i*40, output_tokens:240, session_id:"agent-run-7", status:"ok"});
+  for(i=0;i<25;i++) rows.push({model:"flagship-1", prompt_hash:"chat-turn-"+i, input_tokens:12400, output_tokens:180, session_id:"chat-"+i, status:"ok"});
+  for(i=0;i<18;i++) rows.push({model:"mini-1", prompt_hash:"sync-job", input_tokens:900, output_tokens:120, session_id:"sync", status:"timeout"});
+  for(i=0;i<30;i++) rows.push({model:"mini-1", prompt_hash:"unique-"+i, input_tokens:300, output_tokens:90, session_id:"app-"+i, status:"ok"});
+  document.getElementById("logInput").value = JSON.stringify(rows, null, 1);
+  toast("Sample logs loaded — hit Analyse.");
+});
+
+/* ---------- guardrail config ---------- */
+function renderGuard(){
+  var cfg = {
+    ai_bill_guardian: {
+      monthly_budget_usd: +document.getElementById("gBudget").value || 0,
+      alert_at_percent: +document.getElementById("gAlert").value || 0,
+      hard_stop_at_percent: 100,
+      agent: { max_iterations: +document.getElementById("gIter").value || 0,
+               kill_on_repeat_tool_call: true },
+      per_user_daily_cap_usd: +document.getElementById("gUser").value || 0,
+      max_input_tokens_per_call: +document.getElementById("gCtx").value || 0,
+      routing: { classify: "mini", extract: "mini", draft: "flagship" },
+      cache: { exact_match_ttl_hours: 24, semantic: true },
+      retries: { max: 3, backoff: "exponential_jitter", circuit_breaker: true },
+      alerts: { slack_channel: "#ai-cost-alerts" }
+    }
+  };
+  document.getElementById("guardOut").textContent = JSON.stringify(cfg, null, 2);
+}
+["gBudget","gAlert","gIter","gUser","gCtx"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", renderGuard);
+});
+document.getElementById("copyGuard").addEventListener("click", function(){
+  copyText(document.getElementById("guardOut").textContent, "Guardrail config copied.");
+});
+
+/* ---------- init ---------- */
+renderKpis(); renderCharts(); renderFindings(); renderSim(); renderGuard();
+</script>
+</body>
+</html>
