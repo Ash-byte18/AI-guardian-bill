@@ -115,6 +115,28 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
   background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:92vw;text-align:center}
 .toast.show{opacity:1}
 .empty{color:var(--muted);text-align:center;padding:28px 10px}
+.jumpnav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 2px}
+.jumpnav a{border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;
+  border-radius:999px;padding:6px 13px;font-size:.88rem;font-weight:600}
+.jumpnav a:hover{border-color:var(--accent);color:var(--accent)}
+textarea.diet{min-height:250px;background:var(--panel)}
+pre.diet-out{max-height:280px;overflow:auto}
+.diet-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:12px 0}
+.diet-stat{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.diet-stat .label{font-size:.74rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.diet-stat .value{font-family:"IBM Plex Mono",monospace;font-size:1.12rem;font-weight:600;margin-top:2px}
+.diet-stat .value.good{color:var(--accent)}
+.cut-list{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.verdict{border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.verdict .v-title{font-weight:700;font-size:1.05rem}
+.verdict p{margin:4px 0 0;color:var(--ink)}
+.verdict.ok{background:var(--green-bg)} .verdict.ok .v-title{color:var(--accent)}
+.verdict.warn{background:var(--amber-bg)} .verdict.warn .v-title{color:var(--warn)}
+.verdict.bad{background:var(--red-bg)} .verdict.bad .v-title{color:var(--danger)}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--muted)}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.compare-grid .diet-stat .value{font-size:1rem}
 footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
 
 .model-head,.model-row{display:grid;grid-template-columns:minmax(190px,2.2fr) .85fr .85fr .85fr .95fr 1.05fr;gap:10px;align-items:center;padding:9px 12px}
@@ -156,7 +178,19 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
   <h1>Your AI bill is leaking. Find where.</h1>
   <p class="lede">AI Bill Guardian scans model usage logs for the ways companies quietly burn money on AI —
   duplicate prompts with no cache, flagship models doing mini-model work, agents stuck in loops, bloated context
-  resent on every call, retry storms, idle reserved capacity and untagged dev traffic. Every finding comes with evidence, the money at stake, and the exact fix. It knows <b id="modelCountLede">the popular models</b> across OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Meta, Amazon, Cohere, Alibaba and Perplexity — with their real per-token prices.</p>
+  resent on every call, retry storms, idle reserved capacity and untagged dev traffic. Every finding comes with evidence, the money at stake, and the exact fix. It knows <b id="modelCountLede">the popular models</b> across OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Meta, Amazon, Cohere, Alibaba and Perplexity — with their real per-token prices.
+  Two hands-on tools included: <b>Prompt Diet</b> compresses a bloated prompt and prices the saving, and the
+  <b>Bill Shock Predictor</b> forecasts your month-end bill before it surprises you.</p>
+
+  <nav class="jumpnav" aria-label="Jump to section">
+    <a href="#findings">Findings</a>
+    <a href="#simulator">What-if simulator</a>
+    <a href="#diet">Prompt Diet</a>
+    <a href="#predictor">Bill Shock Predictor</a>
+    <a href="#models">Model price book</a>
+    <a href="#analyzer">Log analyser</a>
+    <a href="#guardrails">Guardrails</a>
+  </nav>
 
   <div class="kpis" id="kpis"></div>
 
@@ -249,6 +283,96 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
     </div>
   </section>
 
+
+  <section id="diet">
+    <div class="sec-head">
+      <div>
+        <h2>Prompt Diet — trim tokens, keep the meaning</h2>
+        <p>Paste a system prompt or template. The diet cuts duplicated lines, filler phrases and wordy
+        constructions, then prices the saving on your model at your call volume. Runs entirely in your browser.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <label for="dietInput" style="font-weight:700">Your prompt</label>
+        <textarea id="dietInput" class="diet" aria-label="Prompt to compress" style="margin-top:8px">You are a helpful and friendly customer support representative for our company. It is very important to note that you should always greet the customer in a polite and professional manner at all times. Please note that in order to provide assistance to customers, you have the ability to look up their order status, check the status of their refund, and answer questions with regard to shipping and delivery.
+
+In the event that a customer asks about a refund, make sure to check the order number first before you do anything else. Due to the fact that refunds can take a large number of days to process, you should explain this to the customer in a clear manner.
+You should always be polite and professional.
+You should always be polite and professional.
+
+Please note that you must never share internal information with customers. In addition to this, you should not make promises that you are not able to keep. If you do not know the answer to a question, please kindly escalate the conversation to a human agent in a timely manner. In the event that a customer asks about a refund, make sure to check the order number first before you do anything else.
+
+For example, if a customer is angry or upset, you should apologise sincerely and offer to help them in any way that you can. At this point in time, our support hours are from 9 AM to 6 PM, Monday to Saturday. Thank you very much for your help and assistance!</textarea>
+        <div class="f-actions" role="group" aria-label="Diet intensity">
+          <button type="button" data-diet-level="1" aria-pressed="false">Light</button>
+          <button type="button" data-diet-level="2" aria-pressed="true">Balanced</button>
+          <button type="button" data-diet-level="3" aria-pressed="false">Aggressive</button>
+          <button type="button" id="dietSample">Restore sample</button>
+        </div>
+        <div class="fields" style="margin-top:14px">
+          <div><label for="dietModel">Model</label>
+            <select id="dietModel" style="width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)"></select></div>
+          <div><label for="dietCalls">Calls / month</label><input type="number" id="dietCalls" value="250000" min="0" step="1000"></div>
+        </div>
+        <p style="color:var(--muted);font-size:.86rem;margin:0">Token counts are estimates (≈4 characters per token).
+        Always review the compressed prompt and test a few outputs before shipping it — aggressive mode cuts
+        politeness filler that may be part of your tone.</p>
+      </div>
+      <div class="card">
+        <h3>Result</h3>
+        <div id="dietOut" aria-live="polite"></div>
+        <h3 style="margin-top:16px">Compressed prompt</h3>
+        <pre class="diet-out" id="dietText" style="margin-top:8px"></pre>
+        <div class="f-actions">
+          <button type="button" class="primary" id="dietCopy">Copy compressed prompt</button>
+          <button type="button" id="dietUse">Use it as the new prompt</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Same diet, other models</h3>
+      <p class="lede" style="font-size:.9rem;margin:4px 0 10px">Monthly saving from this one prompt trim, at your call volume, priced from the price book below.</p>
+      <div class="compare-grid" id="dietCompare"></div>
+    </div>
+  </section>
+
+  <section id="predictor">
+    <div class="sec-head">
+      <div>
+        <h2>Bill Shock Predictor</h2>
+        <p>Enter what you've spent so far this month. The predictor reconstructs your daily burn, projects it
+        forward with growth, and tells you the month-end bill — and the exact date your budget breaks.</p>
+      </div>
+      <button type="button" id="predToday">Use today's date</button>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="fields">
+          <div><label for="predSpent">Spent so far (USD)</label><input type="number" id="predSpent" value="21400" min="0" step="100"></div>
+          <div><label for="predBudget">Monthly budget (USD)</label><input type="number" id="predBudget" value="36000" min="1" step="100"></div>
+          <div><label for="predDay">Today is day</label><input type="number" id="predDay" value="18" min="1" max="31"></div>
+          <div><label for="predDays">Days in month</label><input type="number" id="predDays" value="30" min="28" max="31"></div>
+        </div>
+        <div class="slider-row">
+          <label for="predGrowth">Usage growth per day</label><span class="mono" id="predGrowthVal">2.5%</span>
+          <input type="range" id="predGrowth" min="-2" max="6" step="0.1" value="2.5">
+          <span class="hint">How fast daily spend is climbing — new users, longer prompts, an agent feature taking off. 0% = flat.</span>
+        </div>
+        <div class="f-actions">
+          <button type="button" id="predPlanToggle" aria-pressed="false">Apply my savings plan</button>
+        </div>
+        <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0" id="predPlanNote">
+          Add findings to the savings plan above, then switch this on to see the forecast with those fixes live.</p>
+      </div>
+      <div class="card">
+        <div id="predOut" aria-live="polite"></div>
+        <div id="predChart"></div>
+        <h3 style="margin-top:14px">Scenarios</h3>
+        <div id="predScenarios"></div>
+      </div>
+    </div>
+  </section>
 
   <section id="models">
     <div class="sec-head">
@@ -363,6 +487,10 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
         <p>Provisioned throughput under ~30% utilisation for weeks. Fix: drop to on-demand until demand is sustained.</p></div>
       <div class="rule"><span class="mono">RULE untagged-spend</span><h3>Nobody owns this traffic</h3>
         <p>Calls with no team/environment tag, or dev traffic on prod keys. Fix: per-environment keys with hard caps.</p></div>
+      <div class="rule"><span class="mono">RULE prompt-bloat</span><h3>Wordy prompts, billed every call</h3>
+        <p>System prompts carrying duplicated lines and filler phrases. Fix: run them through Prompt Diet above and re-test outputs.</p></div>
+      <div class="rule"><span class="mono">RULE bill-shock</span><h3>Month-end surprise incoming</h3>
+        <p>Daily burn and growth project past budget before month-end. Fix: forecast daily, alert on the crossing date, not after the invoice.</p></div>
     </div>
   </section>
 
@@ -657,6 +785,7 @@ function renderPlanBar(){
   document.getElementById("planCount").textContent = planCount() + (planCount()===1?" finding":" findings");
   document.getElementById("planSave").textContent = money(planSave()) + "/mo";
   document.getElementById("planYear").textContent = money(planSave()*12) + "/yr";
+  if(typeof renderPredictor === "function") renderPredictor();
 }
 
 document.getElementById("findingList").addEventListener("click", function(e){
@@ -749,7 +878,7 @@ function setCurrency(c){
   currency = c;
   document.getElementById("curUSD").setAttribute("aria-pressed", c==="USD");
   document.getElementById("curINR").setAttribute("aria-pressed", c==="INR");
-  renderKpis(); renderCharts(); renderFindings(); renderSim(); renderModels();
+  renderKpis(); renderCharts(); renderFindings(); renderSim(); renderModels(); renderDiet(); renderPredictor();
 }
 document.getElementById("curUSD").addEventListener("click", function(){ setCurrency("USD"); });
 document.getElementById("curINR").addEventListener("click", function(){ setCurrency("INR"); });
@@ -1019,6 +1148,386 @@ document.getElementById("sampleBtn").addEventListener("click", function(){
   toast("Sample logs loaded — hit Analyse.");
 });
 
+/* ---------- Prompt Diet ---------- */
+var dietLevel = 2;
+var DIET_SAMPLE = document.getElementById("dietInput").value;
+(function(){
+  var sel = document.getElementById("dietModel");
+  MODELS.filter(function(m){
+    return m.inp !== null && (m.tier === "flagship" || m.tier === "balanced" || m.tier === "budget");
+  }).forEach(function(m){
+    var o = document.createElement("option");
+    o.value = m.id; o.textContent = m.name + " · " + m.provider;
+    if(m.id === "claude-sonnet-5-6") o.selected = true;
+    sel.appendChild(o);
+  });
+})();
+function estimateTokens(text){
+  var t = String(text || "").trim();
+  if(!t) return 0;
+  var words = t.split(/\s+/).length;
+  return Math.max(1, Math.round(Math.max(words / 0.75, t.length / 4)));
+}
+/* [pattern, replacement, min level, kind] — level 1 light, 2 balanced, 3 aggressive */
+var DIET_RULES = [
+  [/\bin order to\b/gi, "to", 1, "phrase"],
+  [/\bdue to the fact that\b/gi, "because", 1, "phrase"],
+  [/\bin spite of the fact that\b/gi, "although", 1, "phrase"],
+  [/\bin the event that\b/gi, "if", 1, "phrase"],
+  [/\bat this point in time\b/gi, "now", 1, "phrase"],
+  [/\ba large number of\b/gi, "many", 1, "phrase"],
+  [/\bhas the ability to\b/gi, "can", 1, "phrase"],
+  [/\bhave the ability to\b/gi, "can", 1, "phrase"],
+  [/\bwith regard to\b/gi, "about", 1, "phrase"],
+  [/\bwith respect to\b/gi, "about", 1, "phrase"],
+  [/\bas well as\b/gi, "and", 1, "phrase"],
+  [/\bfor example\b/gi, "e.g.", 1, "phrase"],
+  [/\bfor instance\b/gi, "e.g.", 1, "phrase"],
+  [/\bdo not\b/gi, "don't", 1, "contraction"],
+  [/\bdoes not\b/gi, "doesn't", 1, "contraction"],
+  [/\bcannot\b/gi, "can't", 1, "contraction"],
+  [/\bwill not\b/gi, "won't", 1, "contraction"],
+  [/\byou are\b/gi, "you're", 1, "contraction"],
+  [/\bit is important to note that\s+/gi, "", 2, "phrase"],
+  [/\bit is very important to note that\s+/gi, "", 2, "phrase"],
+  [/\bplease note that\s+/gi, "", 2, "phrase"],
+  [/\bit is important that you\b/gi, "you must", 2, "phrase"],
+  [/\bit is necessary to\s+/gi, "", 2, "phrase"],
+  [/\bmake sure to\s+/gi, "", 2, "phrase"],
+  [/\bbe sure to\s+/gi, "", 2, "phrase"],
+  [/\bI would like you to\s+/gi, "", 2, "phrase"],
+  [/\bI want you to\s+/gi, "", 2, "phrase"],
+  [/\bin addition to this,?\s+/gi, "", 2, "phrase"],
+  [/\bin addition,?\s+/gi, "also, ", 2, "phrase"],
+  [/\bthat is to say\b/gi, "i.e.", 2, "phrase"],
+  [/\bin other words\b/gi, "i.e.", 2, "phrase"],
+  [/\ba lot of\b/gi, "many", 2, "phrase"],
+  [/\ba majority of\b/gi, "most", 2, "phrase"],
+  [/\bis able to\b/gi, "can", 2, "phrase"],
+  [/\bare able to\b/gi, "can", 2, "phrase"],
+  [/\byou are required to\b/gi, "you must", 2, "phrase"],
+  [/\bin a timely manner\b/gi, "promptly", 2, "phrase"],
+  [/\bon a regular basis\b/gi, "regularly", 2, "phrase"],
+  [/\bat all times\b/gi, "always", 2, "phrase"],
+  [/\bin most cases\b/gi, "usually", 2, "phrase"],
+  [/\bin some cases\b/gi, "sometimes", 2, "phrase"],
+  [/\bfirst and foremost\b/gi, "first", 2, "phrase"],
+  [/\beach and every\b/gi, "every", 2, "phrase"],
+  [/\bany and all\b/gi, "all", 2, "phrase"],
+  [/\bpast history\b/gi, "history", 2, "phrase"],
+  [/\bprovide assistance to\b/gi, "help", 2, "phrase"],
+  [/\bprovide assistance\b/gi, "help", 2, "phrase"],
+  [/\bhelp and assistance\b/gi, "help", 2, "phrase"],
+  [/\bbefore you do anything else\b/gi, "", 2, "phrase"],
+  [/\bin any way that you can\b/gi, "however you can", 2, "phrase"],
+  [/\bthe status of (their|your|the) (\w+)\b/gi, "$1 $2 status", 2, "phrase"],
+  [/\butili[sz]e\b/gi, "use", 2, "phrase"],
+  [/\bapproximately\b/gi, "about", 2, "phrase"],
+  [/\bsufficient\b/gi, "enough", 2, "phrase"],
+  [/\bin the process of\s+/gi, "", 2, "phrase"],
+  [/\bthank you very much\b/gi, "thanks", 2, "phrase"],
+  [/(^|[.!?]\s+|\n\s*)you should always\s+/gi, "$1Always ", 2, "phrase"],
+  [/(^|[.!?]\s+|\n\s*)you should not\s+/gi, "$1Don't ", 2, "phrase"],
+  [/(^|[.!?]\s+|\n\s*)you should\s+/gi, "$1", 2, "phrase"],
+  [/\bplease kindly\s+/gi, "", 3, "filler"],
+  [/\bkindly\s+/gi, "", 3, "filler"],
+  [/\bplease\s+/gi, "", 3, "filler"],
+  [/\b(very|really|extremely|incredibly|basically|actually|literally|simply)\s+/gi, "", 3, "filler"],
+  [/\bremember to\s+/gi, "", 3, "filler"],
+  [/\byou need to\s+/gi, "", 3, "filler"],
+  [/\bthat (?=(?:you|we|they|he|she|it)\b)/gi, "", 3, "filler"]
+];
+function compressPrompt(text, level){
+  var cuts = {dup:0, blank:0, phrase:0, contraction:0, filler:0, markdown:0};
+  var t = String(text || "").replace(/\r\n?/g, "\n");
+  if(level >= 3){
+    var md = t.match(/\*\*[^*]+\*\*/g); if(md) cuts.markdown += md.length;
+    t = t.replace(/\*\*([^*]+)\*\*/g, "$1");
+    var hd = t.match(/^#{1,6}\s+/gm); if(hd) cuts.markdown += hd.length;
+    t = t.replace(/^#{1,6}\s+/gm, "");
+  }
+  /* "in a polite and professional manner" -> "politely and professionally" */
+  if(level >= 2){
+    t = t.replace(/\bin an? (\w+) and (\w+) manner\b/gi, function(m, a, b){
+      if(/y$/i.test(a) || /y$/i.test(b)) return m;
+      cuts.phrase++; return a.toLowerCase() + "ly and " + b.toLowerCase() + "ly";
+    });
+    t = t.replace(/\bin an? (\w+) manner\b/gi, function(m, a){
+      if(/y$/i.test(a)) return m;
+      cuts.phrase++; return a.toLowerCase() + "ly";
+    });
+  }
+  DIET_RULES.forEach(function(r){
+    if(level < r[2]) return;
+    var hits = t.match(r[0]);
+    if(hits){ cuts[r[3]] += hits.length; t = t.replace(r[0], r[1]); }
+  });
+  /* re-capitalise sentence starts left lowercase by deletions (but not e.g. / i.e.),
+     before de-duplication so identical sentences actually match */
+  function capitalise(s){
+    s = s.replace(/([.!?]\s+)([a-z])/g, function(m, p1, p2, offset, str){
+      var before = str.slice(Math.max(0, offset - 3), offset);
+      if(/e\.g$|i\.e$/.test(before)) return m;
+      return p1 + p2.toUpperCase();
+    });
+    return s.replace(/(^|\n\s*)([a-z])/g, function(m, p1, p2){ return p1 + p2.toUpperCase(); });
+  }
+  t = capitalise(t);
+  /* drop duplicated lines (copy-paste bloat) */
+  var seen = {}, kept = [];
+  t.split("\n").forEach(function(line){
+    var key = line.trim().toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ");
+    if(key.length > 15 && seen[key]){ cuts.dup++; return; }
+    if(key.length > 15) seen[key] = true;
+    kept.push(line);
+  });
+  t = kept.join("\n");
+  /* drop duplicated sentences hiding inside paragraphs */
+  var seenSentence = {};
+  t = t.replace(/(^|\s)([A-Z][^.!?\n]{25,}[.!?])/g, function(m, lead, sentence){
+    var key = sentence.trim().toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ");
+    if(seenSentence[key]){ cuts.dup++; return ""; }
+    seenSentence[key] = true;
+    return lead + sentence;
+  });
+  /* "Always greet … always" -> drop the echo */
+  t = t.replace(/\b(Always\b[^.!?]*?)\s+always\b/g, function(m, head){ cuts.phrase++; return head; });
+  var blanks = t.match(/\n{3,}/g); if(blanks) cuts.blank += blanks.length;
+  t = t.replace(/\n{3,}/g, "\n\n")
+       .replace(/[ \t]+$/gm, "")
+       .replace(/[ \t]{2,}/g, " ")
+       .replace(/\s+([,.!?;:])/g, "$1")
+       .replace(/,\s*,/g, ",")
+       .trim();
+  t = capitalise(t);
+  return {text:t, cuts:cuts};
+}
+function dietModel(){
+  var id = document.getElementById("dietModel").value;
+  return MODELS.filter(function(m){ return m.id === id; })[0] || MODELS[0];
+}
+function renderDiet(){
+  var input = document.getElementById("dietInput").value;
+  var calls = Math.max(0, +document.getElementById("dietCalls").value || 0);
+  var model = dietModel();
+  var result = compressPrompt(input, dietLevel);
+  var before = estimateTokens(input), after = estimateTokens(result.text);
+  var saved = Math.max(0, before - after);
+  var pct = before > 0 ? Math.round(saved / before * 100) : 0;
+  var perCallSave = saved * (model.inp || 0) / 1e6;
+  var monthly = perCallSave * calls;
+  document.getElementById("dietText").textContent = result.text || "(nothing left — paste a prompt)";
+  var bar = function(label, val, cls){
+    var w = before > 0 ? Math.max(3, Math.round(val / before * 100)) : 0;
+    return '<div class="bar-row"><span>' + label + '</span>' +
+      '<span class="bar-track"><span class="bar-fill ' + cls + '" style="display:block;width:' + w + '%"></span></span>' +
+      '<span class="bar-val">' + val.toLocaleString("en-US") + ' tok</span></div>';
+  };
+  var cutLabels = [
+    ["dup", "duplicated line(s) removed"],
+    ["phrase", "wordy phrase(s) shortened"],
+    ["contraction", "contraction(s) applied"],
+    ["filler", "filler word(s) cut"],
+    ["markdown", "markdown decoration stripped"],
+    ["blank", "excess blank line(s) collapsed"]
+  ];
+  var cutItems = cutLabels.filter(function(c){ return result.cuts[c[0]] > 0; })
+    .map(function(c){ return "<li><b>" + result.cuts[c[0]] + "</b> " + c[1] + "</li>"; }).join("");
+  document.getElementById("dietOut").innerHTML =
+    bar("Before", before, "c4") + bar("After diet", after, "c5") +
+    '<div class="diet-stats">' +
+      '<div class="diet-stat"><div class="label">Tokens saved</div><div class="value good">−' + pct + '%</div></div>' +
+      '<div class="diet-stat"><div class="label">Per 1,000 calls</div><div class="value">' + money(perCallSave * 1000) + '</div></div>' +
+      '<div class="diet-stat"><div class="label">Saving / month</div><div class="value good">' + money(monthly) + '</div></div>' +
+      '<div class="diet-stat"><div class="label">Saving / year</div><div class="value">' + money(monthly * 12) + '</div></div>' +
+    '</div>' +
+    '<p style="color:var(--muted);margin:0">On <b>' + esc(model.name) + '</b> (' + priceFmt(model.inp) +
+      ' input /1M) at ' + calls.toLocaleString("en-US") + ' calls/mo. ' +
+      (saved > 0 ? "That is " + saved.toLocaleString("en-US") + " fewer input tokens on every single call."
+                 : "No fat found at this intensity — try Aggressive, or the prompt is already lean.") + '</p>' +
+    (cutItems ? '<ul class="cut-list">' + cutItems + '</ul>' : '');
+  var compareIds = ["gpt-5.5", "claude-sonnet-5-6", "gemini-3.8-flash", "gpt-5-nano"];
+  document.getElementById("dietCompare").innerHTML = compareIds.map(function(id){
+    var m = MODELS.filter(function(x){ return x.id === id; })[0];
+    if(!m) return "";
+    var save = saved * (m.inp || 0) / 1e6 * calls;
+    return '<div class="diet-stat"><div class="label">' + esc(m.name) + '</div>' +
+      '<div class="value good">' + money(save) + '/mo</div>' +
+      '<div style="color:var(--muted);font-size:.84rem">' + priceFmt(m.inp) + ' input /1M tokens</div></div>';
+  }).join("");
+}
+document.querySelectorAll("[data-diet-level]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    dietLevel = +btn.dataset.dietLevel;
+    document.querySelectorAll("[data-diet-level]").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    renderDiet();
+  });
+});
+["dietInput", "dietModel", "dietCalls"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", renderDiet);
+  document.getElementById(id).addEventListener("change", renderDiet);
+});
+document.getElementById("dietCopy").addEventListener("click", function(){
+  copyText(document.getElementById("dietText").textContent, "Compressed prompt copied.");
+});
+document.getElementById("dietUse").addEventListener("click", function(){
+  document.getElementById("dietInput").value = document.getElementById("dietText").textContent;
+  renderDiet(); toast("Compressed prompt loaded — diet it again to see what's left.");
+});
+document.getElementById("dietSample").addEventListener("click", function(){
+  document.getElementById("dietInput").value = DIET_SAMPLE;
+  renderDiet();
+});
+
+/* ---------- Bill Shock Predictor ---------- */
+var predApplyPlan = false;
+function projectBill(spent, elapsed, days, growthPct, dailySaving){
+  var g = growthPct / 100;
+  var base = Math.abs(g) < 1e-9 ? spent / elapsed
+    : spent * g / (Math.pow(1 + g, elapsed) - 1);
+  if(!isFinite(base) || base < 0) base = spent / elapsed;
+  var series = [0], cum = 0, i, daily;
+  for(i = 0; i < days; i++){
+    daily = base * Math.pow(1 + g, i);
+    if(i >= elapsed) daily = Math.max(0, daily - (dailySaving || 0));
+    cum += daily; series.push(cum);
+  }
+  return {base:base, series:series, forecast:cum,
+    currentBurn: base * Math.pow(1 + g, Math.min(elapsed, days - 1)),
+    remaining: Math.max(0, days - elapsed)};
+}
+function crossingDay(series, budget){
+  for(var d = 1; d < series.length; d++){ if(series[d] > budget) return d; }
+  return 0;
+}
+function renderPredictor(){
+  if(!document.getElementById("predSpent")) return;
+  var spent = Math.max(0, +document.getElementById("predSpent").value || 0);
+  var budget = Math.max(1, +document.getElementById("predBudget").value || 1);
+  var days = Math.min(31, Math.max(28, +document.getElementById("predDays").value || 30));
+  var elapsed = Math.min(days, Math.max(1, +document.getElementById("predDay").value || 1));
+  var growth = +document.getElementById("predGrowth").value || 0;
+  document.getElementById("predGrowthVal").textContent = growth.toFixed(1) + "%";
+  var planDaily = predApplyPlan ? planSave() / 30 : 0;
+  var p = projectBill(spent, elapsed, days, growth, planDaily);
+  var cross = crossingDay(p.series, budget);
+  var over = p.forecast - budget;
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var monthName = months[new Date().getMonth()];
+  var cls, title, sub;
+  if(spent > budget){
+    cls = "bad"; title = "Budget already blown";
+    sub = "You've spent " + money(spent) + " against a " + money(budget) + " budget with " +
+      p.remaining + " days still to go. Forecast month-end: " + money(p.forecast) + ".";
+  } else if(over > 0){
+    cls = "bad"; title = "Bill shock incoming — " + money(over) + " over budget";
+    sub = "At " + growth.toFixed(1) + "% daily growth, spend crosses your " + money(budget) + " budget on " +
+      "<b>" + cross + " " + monthName + "</b> (day " + cross + " of " + days + ") and lands at " +
+      money(p.forecast) + " by month-end.";
+  } else if(p.forecast > budget * 0.92){
+    cls = "warn"; title = "Tight — forecast " + money(p.forecast) + " of " + money(budget);
+    sub = "You stay inside budget, but with only " + money(budget - p.forecast) +
+      " of headroom. One agent loop or launch spike eats that.";
+  } else {
+    cls = "ok"; title = "On track — forecast " + money(p.forecast) + " of " + money(budget);
+    sub = "Projected headroom of " + money(budget - p.forecast) + " at month-end if growth holds at " +
+      growth.toFixed(1) + "%/day.";
+  }
+  if(predApplyPlan && planSave() > 0){
+    var noPlan = projectBill(spent, elapsed, days, growth, 0);
+    sub += " Savings plan applied (" + money(planSave()) + "/mo): without it the forecast would be " +
+      money(noPlan.forecast) + ".";
+  }
+  var cap = p.remaining > 0 ? Math.max(0, (budget - spent) / p.remaining) : 0;
+  var cutPct = p.currentBurn > 0 ? Math.max(0, Math.round((1 - cap / p.currentBurn) * 100)) : 0;
+  document.getElementById("predOut").innerHTML =
+    '<div class="verdict ' + cls + '"><div class="v-title">' + title + '</div><p>' + sub + '</p></div>' +
+    '<div class="diet-stats">' +
+      '<div class="diet-stat"><div class="label">Avg burn so far</div><div class="value">' + money(spent / elapsed) + '/day</div></div>' +
+      '<div class="diet-stat"><div class="label">Current daily burn</div><div class="value">' + money(p.currentBurn) + '/day</div></div>' +
+      '<div class="diet-stat"><div class="label">Forecast month-end</div><div class="value' + (over > 0 ? '' : ' good') + '">' + money(p.forecast) + '</div></div>' +
+      '<div class="diet-stat"><div class="label">Daily cap to stay in budget</div><div class="value">' +
+        (p.remaining > 0 ? money(cap) + '/day' : '—') + '</div></div>' +
+    '</div>' +
+    (p.remaining > 0 && spent <= budget
+      ? '<p style="color:var(--muted);margin:0">To land inside budget you can spend at most <b>' + money(cap) +
+        '/day</b> for the remaining ' + p.remaining + ' days' +
+        (cutPct > 0 ? ' — a <b>' + cutPct + '% cut</b> from the current burn. Cache, routing and loop caps from the findings above are how you get there.'
+                    : ' — your current burn already fits.') + '</p>'
+      : '');
+  /* chart */
+  var W = 720, H = 250, padL = 8, padR = 70, padT = 22, padB = 26;
+  var maxY = Math.max(budget, p.forecast) * 1.08;
+  var x = function(d){ return padL + (W - padL - padR) * d / days; };
+  var y = function(v){ return H - padB - (H - padT - padB) * v / maxY; };
+  var pts = function(from, to){
+    var s = [];
+    for(var d = from; d <= to; d++) s.push(x(d).toFixed(1) + "," + y(p.series[d]).toFixed(1));
+    return s.join(" ");
+  };
+  var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative spend chart: forecast ' +
+    money(p.forecast) + ' against budget ' + money(budget) + '">';
+  svg += '<line x1="' + padL + '" y1="' + y(budget) + '" x2="' + x(days) + '" y2="' + y(budget) +
+    '" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  svg += '<text x="' + (x(days) + 6) + '" y="' + (y(budget) + 4) + '">budget ' + money(budget) + '</text>';
+  svg += '<polyline fill="none" stroke="var(--violet)" stroke-width="2.5" points="' + pts(0, elapsed) + '"/>';
+  if(elapsed < days){
+    svg += '<polyline fill="none" stroke="' + (over > 0 ? "var(--danger)" : "var(--accent)") +
+      '" stroke-width="2.5" stroke-dasharray="6 4" points="' + pts(elapsed, days) + '"/>';
+  }
+  svg += '<circle cx="' + x(elapsed) + '" cy="' + y(p.series[elapsed]) + '" r="4" fill="var(--violet)"/>';
+  svg += '<text x="' + Math.max(padL, x(elapsed) - 24) + '" y="' + (y(p.series[elapsed]) - 10) + '">today ' + money(spent) + '</text>';
+  if(cross && cross > elapsed){
+    svg += '<circle cx="' + x(cross) + '" cy="' + y(budget) + '" r="5" fill="var(--danger)"/>';
+    svg += '<text x="' + Math.min(x(cross) - 30, W - padR - 60) + '" y="' + (y(budget) - 10) + '">crosses ' + cross + ' ' + monthName + '</text>';
+  }
+  svg += '<text x="' + (x(days) + 6) + '" y="' + (y(p.forecast) + 4) + '">' + money(p.forecast) + '</text>';
+  svg += '<text x="' + padL + '" y="' + (H - 6) + '">day 1</text>';
+  svg += '<text x="' + (x(days) - 34) + '" y="' + (H - 6) + '">day ' + days + '</text>';
+  svg += '</svg>';
+  document.getElementById("predChart").innerHTML = svg;
+  /* scenarios */
+  var scen = [
+    ["Growth stops (0%/day)", projectBill(spent, elapsed, days, 0, planDaily)],
+    ["Current growth (" + growth.toFixed(1) + "%/day)", p],
+    ["Growth doubles (" + (growth * 2).toFixed(1) + "%/day)", projectBill(spent, elapsed, days, growth * 2, planDaily)]
+  ];
+  if(planSave() > 0 && !predApplyPlan){
+    scen.push(["Current growth + savings plan (" + money(planSave()) + "/mo)",
+      projectBill(spent, elapsed, days, growth, planSave() / 30)]);
+  }
+  document.getElementById("predScenarios").innerHTML = scen.map(function(s){
+    var diff = s[1].forecast - budget;
+    return '<div class="result-item"><span>' + esc(s[0]) + '</span><span><b class="mono">' +
+      money(s[1].forecast) + '</b> <span style="color:' + (diff > 0 ? "var(--danger)" : "var(--accent)") +
+      ';font-weight:700">' + (diff > 0 ? money(diff) + " over" : money(-diff) + " under") + '</span></span></div>';
+  }).join("");
+  document.getElementById("predPlanNote").textContent = planSave() > 0
+    ? "Your savings plan is worth " + money(planSave()) + "/mo across " + planCount() +
+      (planCount() === 1 ? " finding" : " findings") + (predApplyPlan
+        ? " — applied to the forecast on the right."
+        : ". Switch it on to apply it to the forecast.")
+    : "Add findings to the savings plan above, then switch this on to see the forecast with those fixes live.";
+}
+["predSpent", "predBudget", "predDay", "predDays", "predGrowth"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", renderPredictor);
+  document.getElementById(id).addEventListener("change", renderPredictor);
+});
+document.getElementById("predToday").addEventListener("click", function(){
+  var now = new Date();
+  document.getElementById("predDay").value = now.getDate();
+  document.getElementById("predDays").value =
+    new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  renderPredictor();
+});
+document.getElementById("predPlanToggle").addEventListener("click", function(){
+  predApplyPlan = !predApplyPlan;
+  this.setAttribute("aria-pressed", predApplyPlan ? "true" : "false");
+  renderPredictor();
+});
+
 /* ---------- guardrail config ---------- */
 function renderGuard(){
   var cfg = {
@@ -1046,7 +1555,7 @@ document.getElementById("copyGuard").addEventListener("click", function(){
 });
 
 /* ---------- init ---------- */
-renderKpis(); renderCharts(); renderFindings(); renderSim(); renderGuard(); renderModels();
+renderKpis(); renderCharts(); renderFindings(); renderSim(); renderGuard(); renderModels(); renderDiet(); renderPredictor();
 </script>
 </body>
 </html>
