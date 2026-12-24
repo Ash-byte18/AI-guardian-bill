@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>AI Bill Guardian</title>
+<title>TokenJugaad — AI bill ka jugaad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,6 +38,9 @@ button:hover{border-color:var(--accent)}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brand{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;margin:10px 0 0}
+.brand>span:first-child{color:var(--accent)}
+.brand .brand-tag{font-size:.92rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:8px}
 h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.12;margin:6px 0 8px;letter-spacing:-.02em}
 h2{font-size:1.3rem;margin:0 0 6px;letter-spacing:-.01em}
 h3{font-size:1.02rem;margin:0}
@@ -175,8 +178,9 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
     </div>
   </div>
 
+  <p class="brand">Token<span>Jugaad</span> <span class="brand-tag">AI ka kharcha, jugaad se control.</span></p>
   <h1>Your AI bill is leaking. Find where.</h1>
-  <p class="lede">AI Bill Guardian scans model usage logs for the ways companies quietly burn money on AI —
+  <p class="lede">TokenJugaad scans model usage logs for the ways companies quietly burn money on AI —
   duplicate prompts with no cache, flagship models doing mini-model work, agents stuck in loops, bloated context
   resent on every call, retry storms, idle reserved capacity and untagged dev traffic. Every finding comes with evidence, the money at stake, and the exact fix. It knows <b id="modelCountLede">the popular models</b> across OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Meta, Amazon, Cohere, Alibaba and Perplexity — with their real per-token prices.
   Two hands-on tools included: <b>Prompt Diet</b> compresses a bloated prompt and prices the saving, and the
@@ -495,7 +499,7 @@ For example, if a customer is angry or upset, you should apologise sincerely and
   </section>
 
   <footer>
-    Built as a portfolio project: demo figures are sample data. Model prices are standard list rates compiled
+    TokenJugaad — built as a portfolio project: demo figures are sample data. Model prices are standard list rates compiled
     24 Dec 2026 — providers change them often, so verify before quoting savings. Currency toggle uses a fixed ₹83/$ demo rate.
   </footer>
 </div>
@@ -894,7 +898,7 @@ document.getElementById("csvBtn").addEventListener("click", function(){
   }).join("\n");
   var blob = new Blob([csv], {type:"text/csv"});
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "ai-bill-guardian-findings.csv";
+  a.href = URL.createObjectURL(blob); a.download = "tokenjugaad-findings.csv";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
   toast("CSV downloaded.");
@@ -903,7 +907,7 @@ document.getElementById("slackBtn").addEventListener("click", function(){
   var chosen = FINDINGS.filter(function(f){return plan[f.id];});
   var list = chosen.length ? chosen : FINDINGS.slice().sort(function(a,b){return b.save-a.save;}).slice(0,5);
   var save = chosen.length ? planSave() : totalSave();
-  var lines = ["*AI Bill Guardian — waste report*",
+  var lines = ["*TokenJugaad — waste report*",
     "Monthly AI bill: " + money(MONTHLY_BILL) + " · recoverable: " + money(save) + "/mo (" + money(save*12) + "/yr)",
     chosen.length ? "Savings plan:" : "Top leaks:"];
   list.forEach(function(f){ lines.push("• " + f.title + " — save " + money(f.save) + "/mo (" + f.team + ")"); });
@@ -1531,7 +1535,7 @@ document.getElementById("predPlanToggle").addEventListener("click", function(){
 /* ---------- guardrail config ---------- */
 function renderGuard(){
   var cfg = {
-    ai_bill_guardian: {
+    tokenjugaad: {
       monthly_budget_usd: +document.getElementById("gBudget").value || 0,
       alert_at_percent: +document.getElementById("gAlert").value || 0,
       hard_stop_at_percent: 100,

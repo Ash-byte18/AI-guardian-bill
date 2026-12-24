@@ -1,6 +1,6 @@
-# AI Bill Guardian
+# TokenJugaad
 
-A FinOps-for-AI dashboard that finds where an LLM / AI agent bill leaks — and what to fix first.
+A FinOps-for-AI dashboard (TokenJugaad) that finds where an LLM / AI agent bill leaks — and what to fix first.
 
 **Live demo:** https://ash-byte18.github.io/AI-guardian-bill/
 
