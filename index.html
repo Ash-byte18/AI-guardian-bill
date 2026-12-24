@@ -116,6 +116,24 @@ input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
 .toast.show{opacity:1}
 .empty{color:var(--muted);text-align:center;padding:28px 10px}
 footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
+
+.model-head,.model-row{display:grid;grid-template-columns:minmax(190px,2.2fr) .85fr .85fr .85fr .95fr 1.05fr;gap:10px;align-items:center;padding:9px 12px}
+.model-head{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.model-row{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.model-row .m-name{font-weight:700}
+.model-row .m-id{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--muted);word-break:break-all}
+.model-row .m-note{font-size:.8rem;color:var(--muted)}
+.model-row .num{font-family:"IBM Plex Mono",monospace;font-size:.88rem;white-space:nowrap}
+.model-row .num small{display:none;color:var(--muted)}
+.tier-flagship{background:var(--red-bg);color:var(--danger);border-color:transparent}
+.tier-balanced{background:var(--amber-bg);color:var(--warn);border-color:transparent}
+.tier-budget{background:var(--green-bg);color:var(--accent);border-color:transparent}
+@media (max-width:760px){
+  .model-head{display:none}
+  .model-row{grid-template-columns:1fr 1fr}
+  .model-row .m-main{grid-column:1/-1}
+  .model-row .num small{display:block;font-family:"IBM Plex Sans",sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+}
 @media (max-width:760px){
   .kpis{grid-template-columns:1fr 1fr}
   .grid2{grid-template-columns:1fr}
@@ -138,7 +156,7 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
   <h1>Your AI bill is leaking. Find where.</h1>
   <p class="lede">AI Bill Guardian scans model usage logs for the ways companies quietly burn money on AI —
   duplicate prompts with no cache, flagship models doing mini-model work, agents stuck in loops, bloated context
-  resent on every call, retry storms, idle reserved capacity and untagged dev traffic. Every finding comes with evidence, the money at stake, and the exact fix.</p>
+  resent on every call, retry storms, idle reserved capacity and untagged dev traffic. Every finding comes with evidence, the money at stake, and the exact fix. It knows <b id="modelCountLede">the popular models</b> across OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Meta, Amazon, Cohere, Alibaba and Perplexity — with their real per-token prices.</p>
 
   <div class="kpis" id="kpis"></div>
 
@@ -149,8 +167,8 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
       <div id="catChart"></div>
     </div>
     <div class="card">
-      <h2>Spend by model tier</h2>
-      <p class="lede" style="font-size:.9rem;margin-bottom:8px">Where the demo bill actually goes — and how much of the flagship spend is simple work.</p>
+      <h2>Spend by model</h2>
+      <p class="lede" style="font-size:.9rem;margin-bottom:8px">Where the demo bill actually goes, model by model — the top models are also where the waste hides.</p>
       <div id="modelChart"></div>
       <p style="color:var(--muted);font-size:.88rem;margin:12px 0 0" id="modelNote"></p>
     </div>
@@ -212,7 +230,7 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
       <div class="slider-row">
         <label for="simRoute">Simple tasks routed to a mini model</label><span class="mono" id="simRouteVal">70%</span>
         <input type="range" id="simRoute" min="0" max="100" value="70">
-        <span class="hint">Classification, extraction and short replies don't need the flagship.</span>
+        <span class="hint">Classification, extraction and short replies don't need GPT-5.5 or Opus — GPT-5 nano, Haiku 5.5 and Flash-Lite do them for cents.</span>
       </div>
       <div class="slider-row">
         <label for="simLoop">Agent loop cap (max iterations)</label><span class="mono" id="simLoopVal">25</span>
@@ -231,18 +249,56 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
     </div>
   </section>
 
+
+  <section id="models">
+    <div class="sec-head">
+      <div>
+        <h2>Popular models — price book</h2>
+        <p id="modelIntro">Every popular model the analyser recognises, with standard list prices per 1M tokens.
+        Set your monthly volume to see what each model would cost you — the gap between flagship and budget is usually 20–100×.</p>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="search" id="modelSearch" placeholder="Search models — try &quot;sonnet&quot;, &quot;flash&quot;, &quot;llama&quot;…" aria-label="Search models">
+      <select id="providerFilter" aria-label="Filter by provider"><option value="">All providers</option></select>
+      <select id="tierFilter" aria-label="Filter by tier">
+        <option value="">All tiers</option><option value="flagship">Flagship</option>
+        <option value="balanced">Balanced</option><option value="budget">Budget</option>
+        <option value="embedding">Embedding</option><option value="image">Image</option>
+      </select>
+      <select id="modelSort" aria-label="Sort models">
+        <option value="blended">Sort: cheapest blended</option>
+        <option value="input">Sort: cheapest input</option>
+        <option value="output">Sort: cheapest output</option>
+        <option value="name">Sort: name</option>
+      </select>
+    </div>
+    <div class="fields">
+      <div><label for="volIn">Input tokens / month (millions)</label><input type="number" id="volIn" value="100" min="0" step="10"></div>
+      <div><label for="volOut">Output tokens / month (millions)</label><input type="number" id="volOut" value="25" min="0" step="5"></div>
+    </div>
+    <div class="model-head" aria-hidden="true">
+      <span>Model</span><span>Input /1M</span><span>Cached /1M</span><span>Output /1M</span><span>Blended*</span><span>Est. / month</span>
+    </div>
+    <div id="modelList"></div>
+    <p class="empty" id="noModels" hidden>No models match — try clearing the search.</p>
+    <p style="color:var(--muted);font-size:.86rem">*Blended = 3 input : 1 output tokens. Standard list rates compiled 24 Dec 2026;
+    long-context, batch, cache-write, regional and hosted open-weight rates differ, and launch pricing expires — verify on the
+    provider's pricing page before budgeting. The log analyser below prices every model in this list by name or model ID.</p>
+  </section>
+
   <section id="analyzer">
     <div class="sec-head">
       <div>
         <h2>Analyse your own logs</h2>
         <p>Paste usage logs as JSON or CSV — analysis runs entirely in your browser, nothing is uploaded and no API key is needed.
-        Recognised fields: <span class="mono">model, prompt / prompt_hash, input_tokens, output_tokens, session_id, status</span>.</p>
+        Model names from the price book above are priced automatically (e.g. <span class="mono">gpt-5.5, claude-sonnet-5-6, gemini-3.8-flash, grok-4.3, deepseek-v4.1-flash, llama-4-maverick</span>). Recognised fields: <span class="mono">model, prompt / prompt_hash, input_tokens, output_tokens, session_id, status</span>.</p>
       </div>
       <button type="button" id="sampleBtn">Load sample logs</button>
     </div>
     <div class="card">
       <textarea id="logInput" aria-label="Paste AI usage logs as JSON or CSV"
-        placeholder='[{"model":"flagship-1","prompt_hash":"faq-refund","input_tokens":420,"output_tokens":90,"session_id":"s1","status":"ok"}, …]'></textarea>
+        placeholder='[{"model":"claude-sonnet-5-6","prompt_hash":"faq-refund","input_tokens":420,"output_tokens":90,"session_id":"s1","status":"ok"}, …]'></textarea>
       <div class="f-actions">
         <button type="button" class="primary" id="analyzeBtn">Analyse logs</button>
         <button type="button" id="clearLogBtn">Clear</button>
@@ -311,8 +367,8 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
   </section>
 
   <footer>
-    Built as a portfolio project: demo figures are sample data, and the log analyser uses illustrative per-token
-    pricing — swap in your provider's current rates before quoting savings. Currency toggle uses a fixed ₹83/$ demo rate.
+    Built as a portfolio project: demo figures are sample data. Model prices are standard list rates compiled
+    24 Dec 2026 — providers change them often, so verify before quoting savings. Currency toggle uses a fixed ₹83/$ demo rate.
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -321,8 +377,11 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
 "use strict";
 var INR = 83, currency = "USD";
 function money(usd){
-  if(currency === "INR") return "₹" + Math.round(usd * INR).toLocaleString("en-IN");
-  return "$" + Math.round(usd).toLocaleString("en-US");
+  if(currency === "INR"){
+    var inr = usd * INR;
+    return "₹" + (inr > 0 && inr < 100 ? inr.toFixed(2) : Math.round(inr).toLocaleString("en-IN"));
+  }
+  return "$" + (usd > 0 && usd < 10 ? usd.toFixed(2) : Math.round(usd).toLocaleString("en-US"));
 }
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var toastTimer;
@@ -349,86 +408,153 @@ function copyText(text, msg){
 var MONTHLY_BILL = 32400; /* total demo AI spend / month */
 var FINDINGS = [
  {id:"f1", title:"Support bot re-answers the same 40 FAQs, uncached", cat:"Duplicate prompts", sev:"critical",
-  team:"support-bot", model:"flagship-1", calls:"184,200 calls/mo", cost:3210, save:2889, conf:96,
-  desc:"The top 40 FAQ prompts account for 71% of support-bot traffic. Every repeat is a fresh flagship call — no exact or semantic cache anywhere in the path.",
+  team:"support-bot", model:"Claude Sonnet 5.6", calls:"184,200 calls/mo", cost:3210, save:2889, conf:96,
+  desc:"The top 40 FAQ prompts account for 71% of support-bot traffic. Every repeat is a fresh Sonnet call — no exact or semantic cache anywhere in the path.",
   evidence:"Prompt-hash analysis: 131k of 184k calls are exact repeats; median answer is identical. A cache with a 24h TTL would serve ~90% of them.",
   fix:"Add an exact-match cache keyed on the normalised prompt hash in front of the model, with a semantic layer for near-duplicates.",
   code:"cache_key = sha256(normalise(prompt))\nif hit := redis.get(cache_key):\n    return hit                      # $0, ~5ms\nanswer = model.call(prompt)\nredis.set(cache_key, answer, ex=86400)"},
  {id:"f2", title:"Ticket classification running on the flagship model", cat:"Overkill model", sev:"critical",
-  team:"support-ops", model:"flagship-1 → mini-1", calls:"412,000 calls/mo", cost:2470, save:2223, conf:94,
+  team:"support-ops", model:"GPT-5.5 → GPT-5 nano", calls:"412,000 calls/mo", cost:2470, save:2223, conf:94,
   desc:"Classifying tickets into 9 categories with a 60-token input and a 3-token output — on the most expensive tier available.",
-  evidence:"Input/output shape matches a classification task; a mini model scored 98.2% agreement on a 2,000-ticket sample.",
-  fix:"Route by task type at the gateway: classification, extraction and tagging go to the mini tier by default.",
-  code:"ROUTES = {\"classify\": \"mini-1\", \"extract\": \"mini-1\",\n          \"draft\": \"flagship-1\"}\nmodel = ROUTES.get(task, \"mini-1\")"},
+  evidence:"Input/output shape matches a classification task; GPT-5 nano scored 98.2% agreement on a 2,000-ticket sample.",
+  fix:"Route by task type at the gateway: classification, extraction and tagging go to GPT-5 nano / Claude Haiku 5.5 / Gemini Flash-Lite by default.",
+  code:"ROUTES = {\"classify\": \"gpt-5-nano\", \"extract\": \"claude-haiku-5-5\",\n          \"draft\": \"claude-sonnet-5-6\", \"reason\": \"gpt-5.5\"}\nmodel = ROUTES.get(task, \"gpt-5-nano\")"},
  {id:"f3", title:"Research agent looped 214 iterations overnight", cat:"Agent loops", sev:"critical",
-  team:"research-agent", model:"flagship-1", calls:"37 runaway runs/mo", cost:1985, save:1740, conf:99,
+  team:"research-agent", model:"Claude Opus 5.6", calls:"37 runaway runs/mo", cost:1985, save:1740, conf:99,
   desc:"No iteration cap and no no-progress check. One run repeated the same search tool call 96 times before a human noticed in the morning.",
   evidence:"Session trace: identical tool + arguments repeated; cost per run $41–$118 vs a healthy median of $2.30.",
   fix:"Hard iteration cap, repeat-call detector, and a per-run dollar budget that kills the run and alerts.",
   code:"for step in range(MAX_STEPS=25):\n    if seen_before(tool_call): break   # no progress\n    if run_cost > RUN_BUDGET_USD: kill_and_alert()"},
  {id:"f4", title:"Chat history resent in full on every turn", cat:"Context bloat", sev:"high",
-  team:"copilot-chat", model:"flagship-1", calls:"96,500 calls/mo", cost:2640, save:1320, conf:91,
+  team:"copilot-chat", model:"GPT-5.4", calls:"96,500 calls/mo", cost:2640, save:1320, conf:91,
   desc:"Average input is 11,800 tokens and grows every turn, while output stays ~180 tokens. The model re-reads the entire conversation to answer 'and tomorrow?'.",
   evidence:"Input tokens per session grow linearly with turns; 63% of input is turns older than the last 6.",
   fix:"Summarise turns older than a sliding window; retrieve only relevant chunks for document questions.",
   code:"context = summarise(history[:-6]) + history[-6:]\n# 11,800 → ~3,900 avg input tokens"},
  {id:"f5", title:"4,200-token system prompt on every single call", cat:"Context bloat", sev:"high",
-  team:"all apps", model:"flagship-1 + mini-1", calls:"1.1M calls/mo", cost:1730, save:1211, conf:93,
+  team:"all apps", model:"GPT-5.5 + Claude Sonnet 5.6", calls:"1.1M calls/mo", cost:1730, save:1211, conf:93,
   desc:"One shared system prompt carries examples for features most calls never use. It is billed 1.1 million times a month.",
   evidence:"Prompt audit: 58% of the system prompt is few-shot examples for 3 of 14 intents.",
   fix:"Split into a lean core prompt + per-intent examples injected only when routed; enable provider prompt caching for the static prefix.",
   code:"system = CORE_PROMPT + EXAMPLES[intent]  # ~900 tokens\n# static prefix → provider prompt cache (~90% cheaper)"},
  {id:"f6", title:"Retry storm: timeouts retried instantly, 8× each", cat:"Retry storms", sev:"high",
-  team:"billing-sync", model:"mini-1", calls:"58,000 failed calls/mo", cost:640, save:576, conf:97,
+  team:"billing-sync", model:"DeepSeek V4.1 Flash", calls:"58,000 failed calls/mo", cost:640, save:576, conf:97,
   desc:"On timeout the client retries immediately up to 8 times. During one provider slowdown this multiplied traffic 6× and paid for every attempt.",
   evidence:"Failure logs cluster in 11 incidents; retry gaps under 200ms; no jitter, no circuit breaker.",
   fix:"Exponential backoff with jitter, max 3 retries, circuit breaker that pauses the job instead of hammering.",
   code:"@retry(max=3, backoff=exp_jitter(base=1s, cap=30s))\ndef call_model(...): ...\nbreaker = CircuitBreaker(fail_max=20, reset=120s)"},
  {id:"f7", title:"Nightly report generation paying realtime prices", cat:"Batch-eligible", sev:"medium",
-  team:"analytics", model:"flagship-1", calls:"22,400 calls/mo", cost:1180, save:590, conf:98,
+  team:"analytics", model:"Gemini 2.5 Pro", calls:"22,400 calls/mo", cost:1180, save:590, conf:98,
   desc:"Reports generated at 2 AM for a 9 AM deadline, sent one-by-one through the realtime API.",
   evidence:"All calls land 01:00–03:30 with no user waiting; batch APIs typically charge ~50% for 24h turnaround.",
   fix:"Move to the provider batch endpoint; keep realtime only for the interactive preview.",
   code:"batch = client.batches.create(\n    input_file=reports_jsonl, endpoint=\"/v1/chat\")\n# ~50% cheaper, results by morning"},
  {id:"f8", title:"Same documents re-embedded every night", cat:"Duplicate prompts", sev:"medium",
-  team:"search-index", model:"embed-1", calls:"310,000 docs/mo", cost:520, save:442, conf:95,
+  team:"search-index", model:"text-embedding-3-large", calls:"310,000 docs/mo", cost:520, save:442, conf:95,
   desc:"The full corpus is re-embedded nightly even though ~85% of documents never change between runs.",
   evidence:"Content hashes match the previous run for 85% of documents; embeddings are deterministic for identical text.",
   fix:"Hash each document, embed only new/changed ones, reuse stored vectors for the rest.",
   code:"h = sha256(doc.text)\nif h not in vector_store.hashes:\n    vector_store.upsert(embed(doc), hash=h)"},
  {id:"f9", title:"Verbose summaries: no max_tokens, 3× the needed output", cat:"Overkill model", sev:"medium",
-  team:"meeting-notes", model:"flagship-1", calls:"18,900 calls/mo", cost:890, save:534, conf:88,
+  team:"meeting-notes", model:"Claude Sonnet 5.6", calls:"18,900 calls/mo", cost:890, save:534, conf:88,
   desc:"Summaries average 1,450 output tokens; users read the first screen. Output tokens are the expensive side of the bill.",
   evidence:"UI analytics: 82% of sessions never scroll past 400 tokens of the summary.",
   fix:"Cap max_tokens, ask for structured bullets, offer 'expand' on demand instead of by default.",
   code:"model.call(prompt, max_tokens=450)\n# \"5 bullets, then action items\" in the prompt"},
  {id:"f10", title:"Dev & test traffic on the production API key", cat:"Untagged spend", sev:"medium",
-  team:"engineering", model:"flagship-1", calls:"41,000 calls/mo", cost:760, save:684, conf:90,
+  team:"engineering", model:"GPT-5.5", calls:"41,000 calls/mo", cost:760, save:684, conf:90,
   desc:"Load tests and prompt experiments run against prod keys, so they're invisible in the bill until month-end.",
   evidence:"Calls tagged env=dev in headers but billed to the prod project; includes two load-test spikes.",
-  fix:"Separate keys per environment with hard monthly caps; dev defaults to the mini tier.",
+  fix:"Separate keys per environment with hard monthly caps; dev defaults to GPT-5 nano.",
   code:"keys: prod (cap $15k) · staging (cap $500) · dev (cap $100)\n# gateway rejects over-cap keys, alerts at 80%"},
  {id:"f11", title:"Provisioned throughput idling at 9% utilisation", cat:"Idle capacity", sev:"high",
-  team:"platform", model:"flagship-1 (provisioned)", calls:"24/7 reserved", cost:2400, save:1680, conf:92,
+  team:"platform", model:"Claude Opus 5.6 (provisioned)", calls:"24/7 reserved", cost:2400, save:1680, conf:92,
   desc:"Reserved capacity bought for a launch spike that ended two months ago. On-demand would cover current traffic for a third of the price.",
   evidence:"Utilisation p95 is 14%; even peak hour fits inside on-demand rate limits.",
   fix:"Drop to on-demand now; re-reserve only when sustained utilisation passes ~60%.",
   code:"# provisioned: $2,400/mo flat at 9% use\n# on-demand equivalent: ~$720/mo"},
  {id:"f12", title:"Same marketing image regenerated 300+ times", cat:"Duplicate prompts", sev:"medium",
-  team:"marketing", model:"image-1", calls:"9,600 images/mo", cost:480, save:384, conf:89,
+  team:"marketing", model:"GPT Image 2.5 Flare", calls:"9,600 images/mo", cost:480, save:384, conf:89,
   desc:"Identical image prompts from the campaign tool, each billed as a fresh generation at the largest size.",
   evidence:"Prompt-hash repeats: 31% of generations; default size is 2048px though placements render at 800px.",
   fix:"Cache by prompt hash, default to placement size, upscale only the approved final.",
   code:"key = sha256(prompt + size)\nimg = cache.get(key) or generate(prompt, size=\"1024\")"}
 ];
 var MODEL_SPEND = [
-  {label:"flagship-1", usd:19800, cls:"c4"},
-  {label:"mini-1", usd:5600, cls:"c5"},
-  {label:"embed-1", usd:1500, cls:"c2"},
-  {label:"image-1", usd:850, cls:"c3"},
-  {label:"Provisioned capacity", usd:2400, cls:""},
-  {label:"Other / untagged", usd:2250, cls:"c6"}
+  {label:"Claude Sonnet 5.6", usd:7400, cls:"c4"},
+  {label:"GPT-5.5", usd:6100, cls:""},
+  {label:"Claude Opus 5.6", usd:4800, cls:"c3"},
+  {label:"Gemini 3.8 Flash", usd:3600, cls:"c2"},
+  {label:"GPT-5.4", usd:2900, cls:"c5"},
+  {label:"Grok 4.3", usd:2100, cls:"c6"},
+  {label:"Budget tier (GPT-5 nano, Haiku 5.5, Flash-Lite)", usd:1900, cls:"c5"},
+  {label:"Other (DeepSeek, Llama, Mistral, Nova, embeddings, image)", usd:3600, cls:"c6"}
 ];
+
+
+/* ---------- Popular models price book ----------
+   [provider, name, model id, tier, input $/1M, cached input $/1M, output $/1M, note]
+   Standard list rates compiled 24 Dec 2026. null = not offered / not token-billed. */
+var MODELS = [
+ ["OpenAI","GPT-6.2 Astra","gpt-6.2-astra","flagship",8,0.4,40,"Top-end reasoning"],
+ ["OpenAI","GPT-5.5","gpt-5.5","flagship",5,0.5,30,"Flagship workhorse"],
+ ["OpenAI","GPT-5.4","gpt-5.4","balanced",2.5,0.25,15,""],
+ ["OpenAI","GPT-6.2 Sol","gpt-6.2-sol","balanced",2,0.2,10,""],
+ ["OpenAI","GPT-4.1","gpt-4.1","balanced",2,0.5,8,"Long-context coding"],
+ ["OpenAI","o3","o3","flagship",2,0.5,8,"Reasoning; thinking tokens bill as output"],
+ ["OpenAI","GPT-5","gpt-5","balanced",1.25,0.125,10,""],
+ ["OpenAI","o4-mini","o4-mini","balanced",1.1,0.275,4.4,"Reasoning on a budget"],
+ ["OpenAI","GPT-5 mini","gpt-5-mini","budget",0.25,0.025,2,""],
+ ["OpenAI","GPT-4o","gpt-4o","balanced",2.5,1.25,10,"Multimodal, older generation"],
+ ["OpenAI","GPT-4o mini","gpt-4o-mini","budget",0.15,0.075,0.6,""],
+ ["OpenAI","GPT-6 Luna","gpt-6-luna","budget",0.1,0.01,0.5,""],
+ ["OpenAI","GPT-5 nano","gpt-5-nano","budget",0.05,0.005,0.4,"Classification & extraction"],
+ ["Anthropic","Claude Fable 5.2","claude-fable-5-2","flagship",8,0.2,40,"Most capable Claude"],
+ ["Anthropic","Claude Opus 5.6","claude-opus-5-6","flagship",4,0.2,20,"Agents & hard coding"],
+ ["Anthropic","Claude Sonnet 5.6","claude-sonnet-5-6","balanced",2,0.1,10,"Production default"],
+ ["Anthropic","Claude Haiku 4.5","claude-haiku-4-5","budget",1,0.1,5,"Previous Haiku"],
+ ["Anthropic","Claude Haiku 5.5","claude-haiku-5-5","budget",0.1,0.01,0.5,"×5 rate on prompts over 100K tokens"],
+ ["Google","Gemini 4 Argon","gemini-4-argon","flagship",4,null,20,""],
+ ["Google","Gemini 2.5 Pro","gemini-2.5-pro","flagship",1.25,0.125,10,"$2.50/$15 over 200K-token prompts"],
+ ["Google","Gemini 3.8 Flash","gemini-3.8-flash","balanced",0.75,0.075,3.75,"Launch price; doubles 1 Jan 2027"],
+ ["Google","Gemini 2.5 Flash","gemini-2.5-flash","budget",0.3,0.03,2.5,""],
+ ["Google","Gemini 2.5 Flash-Lite","gemini-2.5-flash-lite","budget",0.1,0.01,0.4,"Cheapest Gemini text tier"],
+ ["xAI","Grok 4.7","grok-4.7","flagship",2,0.5,6,"×2 at 200K+ token prompts"],
+ ["xAI","Grok 4.3","grok-4.3","balanced",1.25,0.2,2.5,"×2 at 200K+ token prompts"],
+ ["DeepSeek","DeepSeek V4 Pro","deepseek-v4-pro","balanced",1.32,0.044,3.96,"Peak rate; half off-peak"],
+ ["DeepSeek","DeepSeek V4.1 Flash","deepseek-v4.1-flash","budget",0.3,0.006,1.2,"Peak rate; half off-peak"],
+ ["Mistral","Magistral Medium","magistral-medium","balanced",2,null,5,"Reasoning"],
+ ["Mistral","Mistral Large 4","mistral-large-4","balanced",0.7,0.07,2.1,"Open weights"],
+ ["Mistral","Mistral Small 4","mistral-small-4","budget",0.15,null,0.6,"Open weights"],
+ ["Meta","Llama 4 Maverick","llama-4-maverick","balanced",0.35,0.17,1,"Open weights; hosted rate"],
+ ["Meta","Llama 4 Scout","llama-4-scout","budget",0.1,null,0.3,"Open weights; hosted rate"],
+ ["Meta","Llama 3.3 70B","llama-3.3-70b","budget",0.71,null,0.71,"Open weights; hosted rate varies"],
+ ["Amazon","Nova Premier","nova-premier","flagship",2.5,0.625,12.5,"Bedrock, us-east-1"],
+ ["Amazon","Nova Pro","nova-pro","balanced",0.8,0.2,3.2,"Bedrock, us-east-1"],
+ ["Amazon","Nova 2 Lite","nova-2-lite","budget",0.3,0.075,2.5,"Bedrock"],
+ ["Amazon","Nova Lite","nova-lite","budget",0.06,0.015,0.24,"Bedrock, us-east-1"],
+ ["Amazon","Nova Micro","nova-micro","budget",0.035,0.00875,0.14,"Bedrock, us-east-1; text only"],
+ ["Cohere","Command A+","command-a-plus","budget",0.3,null,1.5,"RAG & enterprise search"],
+ ["Cohere","Command R+","command-r-plus","budget",0.25,null,1,"RAG & enterprise search"],
+ ["Cohere","Command R","command-r","budget",0.15,null,0.6,""],
+ ["Alibaba","Qwen4-Max","qwen4-max","flagship",1.5,null,4.5,""],
+ ["Alibaba","Qwen3.7 Plus","qwen3.7-plus","budget",0.32,null,1.28,""],
+ ["Alibaba","Qwen Plus","qwen-plus","budget",0.4,0.08,1.2,""],
+ ["Perplexity","Sonar","perplexity/sonar","budget",0.25,0.0625,2.5,"Grounded search; search billed per call"],
+ ["OpenAI","text-embedding-3-small","text-embedding-3-small","embedding",0.02,null,0,"Embeddings; input only"],
+ ["OpenAI","text-embedding-3-large","text-embedding-3-large","embedding",0.13,null,0,"Embeddings; input only"],
+ ["Google","Gemini Embedding 2","gemini-embedding-2","embedding",0.2,null,0,"Embeddings; input only"],
+ ["OpenAI","GPT Image 2.5 Flare","gpt-image-2.5-flare","image",5,null,30,"Image output $30/1M tokens"],
+ ["Google","Gemini 3.1 Flash Image","gemini-3.1-flash-image","image",null,null,null,"$0.067 per 1K image"]
+].map(function(r){
+  return {provider:r[0], name:r[1], id:r[2], tier:r[3], inp:r[4], cached:r[5], out:r[6], note:r[7]};
+});
+function blended(m){ return m.inp === null ? Infinity : (3*m.inp + (m.out||0)) / 4; }
+function priceFmt(v){
+  if(v === null || v === undefined) return "—";
+  if(currency === "INR") return "₹" + (v*INR).toLocaleString("en-IN",{maximumFractionDigits:2});
+  return "$" + v.toLocaleString("en-US",{minimumFractionDigits: v < 1 ? 2 : 2, maximumFractionDigits: v < 0.1 ? 4 : 2});
+}
 
 var plan = {};       /* id -> true */
 var openDetail = {}; /* id -> true */
@@ -459,11 +585,11 @@ function renderCharts(){
   var classes = ["c4","","c3","c2","c5","c6"];
   document.getElementById("catChart").innerHTML = bars(catList, classes);
   document.getElementById("modelChart").innerHTML = bars(MODEL_SPEND, null);
-  var flagshipWaste = FINDINGS.filter(function(f){return f.model.indexOf("flagship")===0;})
-    .reduce(function(s,f){return s+f.save;},0);
+  var top3 = MODEL_SPEND.slice(0,3).reduce(function(s,x){return s+x.usd;},0);
   document.getElementById("modelNote").textContent =
-    "Flagship tier is " + Math.round(MODEL_SPEND[0].usd/MONTHLY_BILL*100) + "% of spend, and " + money(flagshipWaste) +
-    "/mo of the recoverable waste sits on it — mostly simple work that a mini model or a cache handles fine.";
+    "The top 3 models are " + Math.round(top3/MONTHLY_BILL*100) + "% of spend, while the whole budget tier is just " +
+    Math.round(1900/MONTHLY_BILL*100) + "% — yet most of the recoverable waste is simple work sitting on the expensive models, " +
+    "where a budget model or a cache would handle it for a fraction of the price.";
 }
 function bars(list, classes){
   var max = Math.max.apply(null, list.map(function(x){return x.usd;}));
@@ -563,12 +689,67 @@ document.getElementById("planClear").addEventListener("click", function(){
   });
 })();
 
+
+/* ---------- model price book UI ---------- */
+(function(){
+  var providers = [];
+  MODELS.forEach(function(m){ if(providers.indexOf(m.provider) === -1) providers.push(m.provider); });
+  var sel = document.getElementById("providerFilter");
+  providers.forEach(function(pr){
+    var o = document.createElement("option"); o.value = pr; o.textContent = pr; sel.appendChild(o);
+  });
+  document.getElementById("modelCountLede").textContent = MODELS.length + " popular models";
+  document.getElementById("modelIntro").textContent =
+    MODELS.length + " popular models across " + providers.length + " providers — every model the analyser recognises, " +
+    "with standard list prices per 1M tokens. Set your monthly volume to see what each model would cost you; " +
+    "the gap between flagship and budget is usually 20–100×.";
+})();
+function renderModels(){
+  var q = document.getElementById("modelSearch").value.trim().toLowerCase();
+  var prov = document.getElementById("providerFilter").value;
+  var tier = document.getElementById("tierFilter").value;
+  var sort = document.getElementById("modelSort").value;
+  var volIn = Math.max(0, +document.getElementById("volIn").value || 0);
+  var volOut = Math.max(0, +document.getElementById("volOut").value || 0);
+  var list = MODELS.filter(function(m){
+    if(prov && m.provider !== prov) return false;
+    if(tier && m.tier !== tier) return false;
+    if(q && (m.name+" "+m.id+" "+m.provider+" "+m.tier).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  list.sort(function(a,b){
+    if(sort === "name") return a.name.localeCompare(b.name);
+    if(sort === "input") return (a.inp===null?Infinity:a.inp) - (b.inp===null?Infinity:b.inp);
+    if(sort === "output") return (a.out===null?Infinity:a.out) - (b.out===null?Infinity:b.out);
+    return blended(a) - blended(b);
+  });
+  document.getElementById("noModels").hidden = list.length > 0;
+  document.getElementById("modelList").innerHTML = list.map(function(m){
+    var est = m.inp === null ? "per image" : money(volIn*m.inp + volOut*(m.out||0)) + "/mo";
+    return '<div class="model-row">' +
+      '<div class="m-main"><span class="m-name">'+esc(m.name)+'</span> ' +
+        '<span class="pill tier-'+m.tier+'">'+m.tier+'</span> <span class="pill">'+esc(m.provider)+'</span>' +
+        '<div class="m-id">'+esc(m.id)+'</div>' +
+        (m.note ? '<div class="m-note">'+esc(m.note)+'</div>' : '') + '</div>' +
+      '<span class="num"><small>Input /1M</small>'+priceFmt(m.inp)+'</span>' +
+      '<span class="num"><small>Cached /1M</small>'+priceFmt(m.cached)+'</span>' +
+      '<span class="num"><small>Output /1M</small>'+priceFmt(m.out)+'</span>' +
+      '<span class="num"><small>Blended</small>'+(m.inp===null?"—":priceFmt(blended(m)))+'</span>' +
+      '<span class="num"><small>Est. / month</small><b>'+est+'</b></span>' +
+      '</div>';
+  }).join("");
+}
+["modelSearch","providerFilter","tierFilter","modelSort","volIn","volOut"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", renderModels);
+  document.getElementById(id).addEventListener("change", renderModels);
+});
+
 /* ---------- currency ---------- */
 function setCurrency(c){
   currency = c;
   document.getElementById("curUSD").setAttribute("aria-pressed", c==="USD");
   document.getElementById("curINR").setAttribute("aria-pressed", c==="INR");
-  renderKpis(); renderCharts(); renderFindings(); renderSim();
+  renderKpis(); renderCharts(); renderFindings(); renderSim(); renderModels();
 }
 document.getElementById("curUSD").addEventListener("click", function(){ setCurrency("USD"); });
 document.getElementById("curINR").addEventListener("click", function(){ setCurrency("INR"); });
@@ -628,21 +809,53 @@ function renderSim(){
 });
 
 /* ---------- log analyser ---------- */
-/* Illustrative demo pricing, USD per 1M tokens [input, output] */
-var PRICING = [
-  {match:/flagship|gpt-4|opus|large/i, label:"flagship tier", inp:5, out:15},
-  {match:/mini|haiku|flash|small/i, label:"mini tier", inp:0.15, out:0.6},
-  {match:/embed/i, label:"embedding", inp:0.02, out:0},
-  {match:/image/i, label:"image", inp:0, out:0, perCall:0.04}
-];
+/* Prices come from the MODELS price book above. Unknown names fall back to a
+   tier guess so the analyser still works on internal model aliases. */
+function normModel(name){
+  return String(name||"").toLowerCase().trim()
+    .replace(/^[a-z0-9_-]+\//, "")            /* strip provider/ prefix */
+    .replace(/[\s_]+/g, "-")
+    .replace(/-\d{4}-\d{2}-\d{2}.*$/, "")    /* strip dated snapshots */
+    .replace(/-latest$/, "");
+}
+var MODEL_LOOKUP = {};
+MODELS.forEach(function(m){
+  MODEL_LOOKUP[normModel(m.id)] = m;
+  MODEL_LOOKUP[normModel(m.name)] = m;
+});
+/* common aliases people actually log */
+[["gpt-5.6-sol","gpt-6.2-sol"],["claude-opus-5-5","claude-opus-5-6"],
+ ["claude-sonnet-5-5","claude-sonnet-5-6"],["claude-sonnet-4-5","claude-sonnet-5-6"],
+ ["gemini-flash-latest","gemini-3.8-flash"],["deepseek-chat","deepseek-v4.1-flash"],
+ ["deepseek-reasoner","deepseek-v4-pro"],["sonar","perplexity/sonar"],
+ ["nova-2.0-lite","nova-2-lite"],["command-a","command-a-plus"],
+ ["llama-4-maverick-17b-128e-instruct","llama-4-maverick"],
+ ["meta-llama-3.3-70b-instruct","llama-3.3-70b"]
+].forEach(function(pair){
+  var target = MODEL_LOOKUP[normModel(pair[1])];
+  if(target) MODEL_LOOKUP[pair[0]] = target;
+});
 function priceFor(model){
-  for(var i=0;i<PRICING.length;i++) if(PRICING[i].match.test(model||"")) return PRICING[i];
-  return {label:"mid tier (assumed)", inp:1, out:3};
+  var key = normModel(model);
+  if(MODEL_LOOKUP[key]) return MODEL_LOOKUP[key];
+  /* partial match: longest known id contained in the logged name */
+  var best = null;
+  Object.keys(MODEL_LOOKUP).forEach(function(k){
+    if(k.length >= 6 && key.indexOf(k) !== -1 && (!best || k.length > best.length)) best = k;
+  });
+  if(best) return MODEL_LOOKUP[best];
+  if(/embed/.test(key)) return {name:"embedding (assumed)", inp:0.02, out:0, tier:"embedding"};
+  if(/image|dall/.test(key)) return {name:"image (assumed)", inp:5, out:30, tier:"image"};
+  if(/opus|fable|astra|premier|max|pro|flagship|large/.test(key))
+    return {name:"flagship tier (assumed)", inp:4, out:20, tier:"flagship"};
+  if(/nano|mini|haiku|flash|lite|micro|small|scout/.test(key))
+    return {name:"budget tier (assumed)", inp:0.15, out:0.6, tier:"budget"};
+  return {name:"mid tier (assumed)", inp:1, out:4, tier:"balanced"};
 }
 function callCost(r){
   var p = priceFor(r.model);
-  if(p.perCall) return p.perCall;
-  return ((+r.input_tokens||0) * p.inp + (+r.output_tokens||0) * p.out) / 1e6;
+  if(p.inp === null) return 0.067; /* per-image model */
+  return ((+r.input_tokens||0) * p.inp + (+r.output_tokens||0) * (p.out||0)) / 1e6;
 }
 function parseLogs(text){
   text = text.trim();
@@ -693,12 +906,20 @@ function analyse(rows){
 
   /* overkill model: flagship tier, tiny in/out */
   var over = rows.filter(function(r){
-    return priceFor(r.model).label === "flagship tier" && r.input_tokens <= 800 && r.output_tokens <= 200;
+    var p = priceFor(r.model);
+    return p.inp >= 1.25 && r.input_tokens <= 800 && r.output_tokens <= 200;
   });
   if(over.length){
-    var overSave = over.reduce(function(s,r){return s+callCost(r);},0) * 0.9;
+    /* budget alternative: GPT-5 nano / Haiku 5.5 / Flash-Lite class, ~$0.10 in / $0.50 out */
+    var overSave = over.reduce(function(s,r){
+      return s + Math.max(0, callCost(r) - (r.input_tokens*0.10 + r.output_tokens*0.50)/1e6);
+    },0);
+    var overModels = [];
+    over.forEach(function(r){ var n = priceFor(r.model).name;
+      if(overModels.indexOf(n) === -1) overModels.push(n); });
     results.push({rule:"overkill-model", save:overSave,
-      text:over.length + " short calls on the flagship tier (≤800 in / ≤200 out tokens). A mini model typically handles these at ~1/10 the price."});
+      text:over.length + " short calls on expensive models (" + overModels.join(", ") +
+        "; ≤800 in / ≤200 out tokens). Routing these to a budget model (GPT-5 nano, Claude Haiku 5.5, Gemini Flash-Lite) saves the estimate shown."});
   }
 
   /* agent loops: long sessions */
@@ -736,7 +957,16 @@ function analyse(rows){
   }
 
   results.sort(function(a,b){return b.save-a.save;});
-  return {rows:rows.length, total:total, results:results,
+  var byModel = {};
+  rows.forEach(function(r){
+    var p = priceFor(r.model);
+    var key = p.name;
+    if(!byModel[key]) byModel[key] = {name:p.name, provider:p.provider||"", calls:0, cost:0, inp:p.inp, out:p.out};
+    byModel[key].calls++; byModel[key].cost += callCost(r);
+  });
+  var modelRows = Object.keys(byModel).map(function(k){return byModel[k];})
+    .sort(function(a,b){return b.cost-a.cost;});
+  return {rows:rows.length, total:total, results:results, modelRows:modelRows,
           save:results.reduce(function(s,r){return s+r.save;},0)};
 }
 document.getElementById("analyzeBtn").addEventListener("click", function(){
@@ -749,6 +979,12 @@ document.getElementById("analyzeBtn").addEventListener("click", function(){
     var pct = a.total > 0 ? Math.round(a.save / a.total * 100) : 0;
     var html = '<p><b>' + a.rows + ' calls</b> · estimated cost of sample <b class="mono">' +
       money(a.total) + '</b> · recoverable <b class="mono save">' + money(a.save) + '</b> (' + pct + '%)</p>';
+    html += a.modelRows.map(function(m){
+      return '<div class="result-item"><span><b>' + esc(m.name) + '</b>' +
+        (m.provider ? ' <span class="pill">' + esc(m.provider) + '</span>' : '') +
+        '<br><span style="color:var(--muted)">' + m.calls + ' calls · ' + priceFmt(m.inp) + ' in / ' + priceFmt(m.out) + ' out per 1M</span></span>' +
+        '<b class="mono">' + money(m.cost) + '</b></div>';
+    }).join("");
     if(!a.results.length){
       html += '<p class="empty">No leaks detected in this sample. Clean logs — or too small a sample to tell.</p>';
     } else {
@@ -756,7 +992,7 @@ document.getElementById("analyzeBtn").addEventListener("click", function(){
         return '<div class="result-item"><span><span class="mono" style="color:var(--violet)">' + esc(r.rule) +
           '</span><br>' + esc(r.text) + '</span><b class="mono save">' + money(r.save) + '</b></div>';
       }).join("");
-      html += '<p style="color:var(--muted);font-size:.86rem">Estimates use illustrative demo pricing per model tier — swap in your provider rates for exact figures. Scale the sample to a month to compare with the dashboard above.</p>';
+      html += '<p style="color:var(--muted);font-size:.86rem">Priced from the model price book above (standard list rates, 24 Dec 2026). Scale the sample to a month to compare with the dashboard above.</p>';
     }
     out.innerHTML = html;
   }catch(err){
@@ -770,12 +1006,15 @@ document.getElementById("clearLogBtn").addEventListener("click", function(){
 });
 document.getElementById("sampleBtn").addEventListener("click", function(){
   var rows = [], i;
-  for(i=0;i<60;i++) rows.push({model:"flagship-1", prompt_hash:"faq-refund-policy", input_tokens:420, output_tokens:110, session_id:"web-"+i, status:"ok"});
-  for(i=0;i<45;i++) rows.push({model:"flagship-1", prompt_hash:"classify-ticket-"+i, input_tokens:60, output_tokens:3, session_id:"ops-"+i, status:"ok"});
-  for(i=0;i<80;i++) rows.push({model:"flagship-1", prompt_hash:"agent-step-"+i, input_tokens:5200+i*40, output_tokens:240, session_id:"agent-run-7", status:"ok"});
-  for(i=0;i<25;i++) rows.push({model:"flagship-1", prompt_hash:"chat-turn-"+i, input_tokens:12400, output_tokens:180, session_id:"chat-"+i, status:"ok"});
-  for(i=0;i<18;i++) rows.push({model:"mini-1", prompt_hash:"sync-job", input_tokens:900, output_tokens:120, session_id:"sync", status:"timeout"});
-  for(i=0;i<30;i++) rows.push({model:"mini-1", prompt_hash:"unique-"+i, input_tokens:300, output_tokens:90, session_id:"app-"+i, status:"ok"});
+  for(i=0;i<60;i++) rows.push({model:"claude-sonnet-5-6", prompt_hash:"faq-refund-policy", input_tokens:420, output_tokens:110, session_id:"web-"+i, status:"ok"});
+  for(i=0;i<45;i++) rows.push({model:"gpt-5.5", prompt_hash:"classify-ticket-"+i, input_tokens:60, output_tokens:3, session_id:"ops-"+i, status:"ok"});
+  for(i=0;i<80;i++) rows.push({model:"claude-opus-5-6", prompt_hash:"agent-step-"+i, input_tokens:5200+i*40, output_tokens:240, session_id:"agent-run-7", status:"ok"});
+  for(i=0;i<25;i++) rows.push({model:"gemini-3.8-flash", prompt_hash:"chat-turn-"+i, input_tokens:12400, output_tokens:180, session_id:"chat-"+i, status:"ok"});
+  for(i=0;i<18;i++) rows.push({model:"deepseek-v4.1-flash", prompt_hash:"sync-job", input_tokens:900, output_tokens:120, session_id:"sync", status:"timeout"});
+  for(i=0;i<30;i++) rows.push({model:"gpt-5-nano", prompt_hash:"unique-"+i, input_tokens:300, output_tokens:90, session_id:"app-"+i, status:"ok"});
+  for(i=0;i<20;i++) rows.push({model:"grok-4.3", prompt_hash:"search-answer-"+i, input_tokens:1800, output_tokens:420, session_id:"grok-"+i, status:"ok"});
+  for(i=0;i<20;i++) rows.push({model:"llama-4-maverick", prompt_hash:"summarise-"+i, input_tokens:2400, output_tokens:300, session_id:"llama-"+i, status:"ok"});
+  for(i=0;i<15;i++) rows.push({model:"text-embedding-3-large", prompt_hash:"doc-chunk-"+i, input_tokens:800, output_tokens:0, session_id:"index", status:"ok"});
   document.getElementById("logInput").value = JSON.stringify(rows, null, 1);
   toast("Sample logs loaded — hit Analyse.");
 });
@@ -791,7 +1030,7 @@ function renderGuard(){
                kill_on_repeat_tool_call: true },
       per_user_daily_cap_usd: +document.getElementById("gUser").value || 0,
       max_input_tokens_per_call: +document.getElementById("gCtx").value || 0,
-      routing: { classify: "mini", extract: "mini", draft: "flagship" },
+      routing: { classify: "gpt-5-nano", extract: "claude-haiku-5-5", draft: "claude-sonnet-5-6", reasoning: "gpt-5.5", fallback: "gemini-3.8-flash" },
       cache: { exact_match_ttl_hours: 24, semantic: true },
       retries: { max: 3, backoff: "exponential_jitter", circuit_breaker: true },
       alerts: { slack_channel: "#ai-cost-alerts" }
@@ -807,7 +1046,7 @@ document.getElementById("copyGuard").addEventListener("click", function(){
 });
 
 /* ---------- init ---------- */
-renderKpis(); renderCharts(); renderFindings(); renderSim(); renderGuard();
+renderKpis(); renderCharts(); renderFindings(); renderSim(); renderGuard(); renderModels();
 </script>
 </body>
 </html>
