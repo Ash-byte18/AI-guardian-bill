@@ -8,7 +8,7 @@
 <title>TokenJugaad — AI bill ka jugaad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f6f8; --panel:#ffffff; --panel2:#eef2f5; --ink:#101820; --muted:#5b6b7a;
@@ -165,6 +165,169 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
   .bar-row{grid-template-columns:minmax(96px,1fr) 1.4fr auto}
   .plan-bar{top:4px}
 }
+
+/* ===== visual polish: hero, charts, motion ===== */
+:root{--marigold:#d97706;--dot:rgba(13,27,30,.07);--hero-ink:#eef7f2;--hero-muted:#bcd6c9}
+@media (prefers-color-scheme: dark){:root{--marigold:#f5a623;--dot:rgba(255,255,255,.055)}}
+body{background-image:radial-gradient(var(--dot) 1px,transparent 1.15px);background-size:24px 24px}
+::selection{background:var(--marigold);color:#fff}
+h1,h2,.brand{font-family:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif}
+h2{font-size:1.45rem}
+button{transition:border-color .18s,background .18s,color .18s,transform .12s}
+button:active{transform:scale(.97)}
+.card{border-radius:16px}
+section{margin-top:46px;counter-increment:sec}
+body{counter-reset:sec}
+.sec-head h2::before{content:"0" counter(sec) "  ";font-family:"IBM Plex Mono",monospace;
+  font-size:.82rem;font-weight:600;color:var(--marigold);vertical-align:.35em;letter-spacing:.04em}
+.anatomy .sec-head h2::before{content:none}
+.demo-tag::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:currentColor;margin-right:7px;animation:pulseDot 1.8s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:24px;color:var(--hero-ink);
+  padding:clamp(24px,4.5vw,44px);margin-top:6px;
+  background:
+    radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.2px) 0 0/22px 22px,
+    linear-gradient(135deg,#092b26 0%,#0d3b32 55%,#11473a 100%);
+  box-shadow:0 18px 44px rgba(9,43,38,.28)}
+.hero::after{content:"₹";position:absolute;right:-24px;top:-118px;font-family:"Bricolage Grotesque",sans-serif;
+  font-size:340px;font-weight:800;line-height:1;color:transparent;
+  -webkit-text-stroke:1.5px rgba(255,255,255,.13);pointer-events:none;
+  animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(26px) rotate(2deg)}}
+.hero-main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr);gap:28px;align-items:center}
+.hero-main>*{min-width:0}
+.hero .brand{margin:0;color:var(--hero-ink);font-size:1.5rem}
+.hero .brand>span:first-child{color:var(--marigold)}
+.hero .brand .brand-tag{color:var(--hero-muted)}
+.hero h1{font-size:clamp(2.1rem,5.2vw,3.4rem);margin:14px 0 12px;max-width:14ch}
+.hero .hl{color:var(--marigold);text-decoration:underline wavy rgba(245,166,35,.75) 3px;text-underline-offset:8px}
+.hero .lede{color:var(--hero-muted);font-size:1.02rem}
+.hero .lede b{color:#fff}
+.hero-anim{animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) both}
+.hero-anim.d1{animation-delay:.08s}.hero-anim.d2{animation-delay:.16s}.hero-anim.d3{animation-delay:.26s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.ring-card{display:flex;gap:18px;align-items:center;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px;backdrop-filter:blur(6px)}
+.ring-wrap{position:relative;flex:0 0 auto;width:132px;height:132px}
+.ring-wrap svg{width:132px;height:132px;transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:rgba(255,255,255,.15);stroke-width:11}
+.ring-prog{fill:none;stroke:#2fbf8f;stroke-width:11;stroke-linecap:round;
+  stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center span{font-family:"Bricolage Grotesque",sans-serif;font-size:1.9rem;font-weight:800;line-height:1}
+.ring-center small{color:var(--hero-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.ring-stats{min-width:0}
+.ring-stats>div{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.16)}
+.ring-stats span{color:var(--hero-muted);font-size:.86rem}
+.ring-stats b{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.ring-stats b.good{color:#2fbf8f}
+.ring-stats p{margin:10px 0 0;color:var(--hero-muted);font-size:.86rem}
+.ticker{position:relative;z-index:1;margin-top:26px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);
+  overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker-track{display:flex;width:max-content;animation:tickerScroll 34s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-track span{font-family:"IBM Plex Mono",monospace;font-size:.83rem;color:var(--hero-muted);
+  padding-right:14px;white-space:nowrap}
+.ticker-track b{color:#fff;font-weight:600}
+.ticker-track i{color:var(--marigold);font-style:normal;padding-right:14px}
+@keyframes tickerScroll{to{transform:translateX(-50%)}}
+
+/* sticky jump nav */
+.jumpnav{position:sticky;top:8px;z-index:30;margin:14px 0 4px;padding:6px;border-radius:999px;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);
+  backdrop-filter:blur(10px);box-shadow:var(--shadow)}
+.jumpnav a{border-color:transparent;background:transparent;transition:background .18s,color .18s}
+.jumpnav a.active{background:var(--accent);color:var(--accent-ink)}
+
+/* KPI cards */
+.kpi{position:relative;overflow:hidden;animation:fadeUp .6s cubic-bezier(.2,.7,.2,1) both;
+  transition:transform .2s,box-shadow .2s}
+.kpi:nth-child(2){animation-delay:.07s}.kpi:nth-child(3){animation-delay:.14s}.kpi:nth-child(4){animation-delay:.21s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--teal)}
+.kpi.bad::before{background:var(--danger)} .kpi.good::before{background:var(--accent)}
+.kpi .value{font-size:clamp(1.5rem,3vw,2.05rem)}
+
+/* animated bars + meters */
+.bar-fill{animation:barGrow .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes barGrow{from{width:0}}
+.bar-val small{color:var(--muted);margin-left:5px}
+.anatomy{margin-bottom:12px}
+.stack{display:flex;height:38px;border-radius:10px;overflow:hidden;background:var(--panel2)}
+.stack .seg{display:flex;align-items:center;justify-content:center;min-width:0;color:#fff;
+  font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;
+  animation:barGrow .9s cubic-bezier(.2,.7,.2,1) both}
+.stack.split{height:auto;min-height:34px;margin-top:14px}
+.stack.split .seg{white-space:normal;text-align:center;line-height:1.2;padding:5px 6px}
+.stack .seg.keep{background:#64748b}.stack .seg.recover{background:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.86rem;color:var(--muted)}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.legend b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
+.f-meters{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin:10px 0 2px}
+.meter{display:grid;grid-template-columns:118px 1fr 42px;gap:10px;align-items:center;font-size:.82rem;color:var(--muted)}
+.meter b{font-family:"IBM Plex Mono",monospace;color:var(--ink);text-align:right}
+.meter-track{background:var(--panel2);border-radius:99px;height:8px;overflow:hidden}
+.meter-fill{display:block;height:100%;border-radius:99px;animation:barGrow .9s cubic-bezier(.2,.7,.2,1) both}
+.meter-fill.save-fill{background:var(--accent)} .meter-fill.conf-fill{background:var(--violet)}
+.price-meter{margin-top:8px;background:var(--panel2);border-radius:99px;height:5px;overflow:hidden;max-width:340px}
+.price-meter span{display:block;height:100%;border-radius:99px;animation:barGrow .8s cubic-bezier(.2,.7,.2,1) both}
+.pm-flagship{background:var(--danger)}.pm-balanced{background:var(--marigold)}
+.pm-budget{background:var(--accent)}.pm-embedding{background:var(--violet)}.pm-image{background:var(--teal)}
+
+/* cards, findings, rows */
+.finding,.model-row,.step,.rule{transition:transform .2s,border-color .2s,box-shadow .2s}
+.finding:hover,.model-row:hover,.step:hover,.rule:hover{transform:translateY(-2px);border-color:var(--accent)}
+.enter{animation:fadeUp .5s cubic-bezier(.2,.7,.2,1) both}
+.pill::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.detail{animation:detailIn .35s ease both}
+@keyframes detailIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.plan-bar{background:linear-gradient(120deg,#0b2e27,#14532d);color:#eafff3;
+  box-shadow:0 10px 26px rgba(11,46,39,.3)}
+.plan-bar.pulse{animation:planPulse .55s ease}
+@keyframes planPulse{0%{transform:scale(1)}35%{transform:scale(1.018)}100%{transform:scale(1)}}
+.step .n{color:var(--marigold)}
+
+/* simulator gauge + predictor chart */
+.gauge{height:12px;border-radius:99px;background:var(--panel);overflow:hidden;margin:10px 0 8px}
+.gauge-fill{height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+svg.chart .draw-line{stroke-dasharray:100;stroke-dashoffset:100;animation:drawLine 1.1s ease forwards}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+svg.chart .fade-area{animation:fadeIn 1.1s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* scroll reveal + toast */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.toast{transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
+.toast.show{transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .hero-main{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:22px 18px;border-radius:20px}
+  .hero .brand .brand-tag{display:block;margin:3px 0 0;font-size:.9rem}
+  .hero::after{font-size:220px;top:-70px}
+  .ring-card{padding:14px;gap:14px;flex-direction:column;align-items:stretch}
+  .ring-wrap{align-self:center}
+  .ring-wrap,.ring-wrap svg{width:104px;height:104px}
+  .ring-center span{font-size:1.5rem}
+  .jumpnav{border-radius:18px;top:4px}
+  .f-meters{grid-template-columns:1fr}
+  .meter{grid-template-columns:104px 1fr 42px}
+  .stack .seg{font-size:.72rem}
+  .kpi .value{font-size:1.22rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  .ticker-track{transform:none}
+  svg.chart .draw-line{stroke-dashoffset:0}
+}
+@media print{.reveal{opacity:1;transform:none}.jumpnav{position:static}}
 </style>
 </head>
 <body>
@@ -178,13 +341,35 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
     </div>
   </div>
 
-  <p class="brand">Token<span>Jugaad</span> <span class="brand-tag">AI ka kharcha, jugaad se control.</span></p>
-  <h1>Your AI bill is leaking. Find where.</h1>
-  <p class="lede">TokenJugaad scans model usage logs for the ways companies quietly burn money on AI —
+  <header class="hero">
+   <div class="hero-main">
+    <div>
+  <p class="brand hero-anim">Token<span>Jugaad</span> <span class="brand-tag">AI ka kharcha, jugaad se control.</span></p>
+  <h1 class="hero-anim d1">Your AI bill is <span class="hl">leaking</span>. Find where.</h1>
+  <p class="lede hero-anim d2">TokenJugaad scans model usage logs for the ways companies quietly burn money on AI —
   duplicate prompts with no cache, flagship models doing mini-model work, agents stuck in loops, bloated context
   resent on every call, retry storms, idle reserved capacity and untagged dev traffic. Every finding comes with evidence, the money at stake, and the exact fix. It knows <b id="modelCountLede">the popular models</b> across OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Meta, Amazon, Cohere, Alibaba and Perplexity — with their real per-token prices.
   Two hands-on tools included: <b>Prompt Diet</b> compresses a bloated prompt and prices the saving, and the
   <b>Bill Shock Predictor</b> forecasts your month-end bill before it surprises you.</p>
+    </div>
+    <div class="ring-card hero-anim d2">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 132 132" role="img" aria-label="Ring showing the recoverable share of the demo AI bill">
+          <circle class="ring-track" cx="66" cy="66" r="52"></circle>
+          <circle class="ring-prog" id="heroRing" cx="66" cy="66" r="52"></circle>
+        </svg>
+        <div class="ring-center"><span id="heroPct">0%</span><small>recoverable</small></div>
+      </div>
+      <div class="ring-stats">
+        <div><span>Monthly bill</span><b id="heroBill">—</b></div>
+        <div><span>Recoverable</span><b class="good" id="heroSave">—</b></div>
+        <div><span>Stays after fixes</span><b id="heroKeep">—</b></div>
+        <p id="heroLeaks">Scanning the demo workspace…</p>
+      </div>
+    </div>
+   </div>
+   <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+  </header>
 
   <nav class="jumpnav" aria-label="Jump to section">
     <a href="#findings">Findings</a>
@@ -197,6 +382,16 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
   </nav>
 
   <div class="kpis" id="kpis"></div>
+
+  <div class="card anatomy">
+    <div class="sec-head" style="margin-bottom:8px">
+      <div>
+        <h2>Bill anatomy</h2>
+        <p>Every rupee of the demo bill, by model — and how much of it you actually need to keep paying.</p>
+      </div>
+    </div>
+    <div id="anatomyChart"></div>
+  </div>
 
   <div class="grid2">
     <div class="card">
@@ -282,6 +477,7 @@ footer{color:var(--muted);font-size:.86rem;margin-top:44px;border-top:1px solid 
       </div>
       <div class="sim-out" aria-live="polite">
         Projected saving <div class="big" id="simSave">$0/mo</div>
+        <div class="gauge" role="img" aria-label="Projected saving as a share of the monthly bill"><div class="gauge-fill" id="simGauge"></div></div>
         <span id="simSub" style="color:var(--muted)"></span>
       </div>
     </div>
@@ -536,6 +732,22 @@ function copyText(text, msg){
   }
 }
 
+/* ---------- motion helpers ---------- */
+var REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var kpisAnimated = false;
+function countUp(el, target, format, dur){
+  if(REDUCED_MOTION){ el.textContent = format(target); return; }
+  var start = null;
+  function frame(ts){
+    if(!start) start = ts;
+    var t = Math.min(1, (ts - start) / (dur || 950));
+    var eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = format(target * eased);
+    if(t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 /* ---------- Demo data: one month of sample AI usage ---------- */
 var MONTHLY_BILL = 32400; /* total demo AI spend / month */
 var FINDINGS = [
@@ -682,6 +894,12 @@ var MODELS = [
   return {provider:r[0], name:r[1], id:r[2], tier:r[3], inp:r[4], cached:r[5], out:r[6], note:r[7]};
 });
 function blended(m){ return m.inp === null ? Infinity : (3*m.inp + (m.out||0)) / 4; }
+function priceMeterWidth(m){
+  if(m.inp === null) return 0;
+  var lo = Math.log10(0.015), hi = Math.log10(16);
+  var pct = (Math.log10(Math.max(0.015, blended(m))) - lo) / (hi - lo) * 100;
+  return Math.max(3, Math.min(100, Math.round(pct)));
+}
 function priceFmt(v){
   if(v === null || v === undefined) return "—";
   if(currency === "INR") return "₹" + (v*INR).toLocaleString("en-IN",{maximumFractionDigits:2});
@@ -699,14 +917,42 @@ function renderKpis(){
   var save = totalSave();
   var pct = Math.round(save / MONTHLY_BILL * 100);
   document.getElementById("kpis").innerHTML =
-    kpi("", "Monthly AI bill", money(MONTHLY_BILL), "demo workspace, all teams") +
-    kpi("bad", "Recoverable waste", money(save) + "/mo", pct + "% of the bill is avoidable") +
-    kpi("good", "Annual saving", money(save * 12), "if every finding is fixed") +
+    kpi("", "Monthly AI bill", money(MONTHLY_BILL), "demo workspace, all teams",
+        ' data-count-usd="' + MONTHLY_BILL + '"') +
+    kpi("bad", "Recoverable waste", money(save) + "/mo", pct + "% of the bill is avoidable",
+        ' data-count-usd="' + save + '" data-suffix="/mo"') +
+    kpi("good", "Annual saving", money(save * 12), "if every finding is fixed",
+        ' data-count-usd="' + (save * 12) + '"') +
     kpi("", "Findings", FINDINGS.length + " leaks", FINDINGS.filter(function(f){return f.sev==="critical";}).length + " critical · avg confidence " +
-      Math.round(FINDINGS.reduce(function(s,f){return s+f.conf;},0)/FINDINGS.length) + "%");
+      Math.round(FINDINGS.reduce(function(s,f){return s+f.conf;},0)/FINDINGS.length) + "%",
+        ' data-count-num="' + FINDINGS.length + '" data-suffix=" leaks"');
+  /* hero ring + stats */
+  document.getElementById("heroBill").textContent = money(MONTHLY_BILL);
+  document.getElementById("heroSave").textContent = money(save) + "/mo";
+  document.getElementById("heroKeep").textContent = money(MONTHLY_BILL - save);
+  document.getElementById("heroLeaks").textContent =
+    FINDINGS.length + " leaks found · " + money(save * 12) + " a year if you fix them all.";
+  var ring = document.getElementById("heroRing");
+  requestAnimationFrame(function(){
+    ring.style.strokeDashoffset = (326.73 * (1 - save / MONTHLY_BILL)).toFixed(1);
+  });
+  if(!kpisAnimated){
+    kpisAnimated = true;
+    document.querySelectorAll("[data-count-usd]").forEach(function(el){
+      var target = +el.dataset.countUsd, suffix = el.dataset.suffix || "";
+      countUp(el, target, function(v){ return money(v) + suffix; });
+    });
+    document.querySelectorAll("[data-count-num]").forEach(function(el){
+      var target = +el.dataset.countNum, suffix = el.dataset.suffix || "";
+      countUp(el, target, function(v){ return Math.round(v) + suffix; });
+    });
+    countUp(document.getElementById("heroPct"), pct, function(v){ return Math.round(v) + "%"; }, 1300);
+  } else {
+    document.getElementById("heroPct").textContent = pct + "%";
+  }
 }
-function kpi(cls,label,value,sub){
-  return '<div class="kpi '+cls+'"><div class="label">'+label+'</div><div class="value">'+value+'</div><div class="sub">'+sub+'</div></div>';
+function kpi(cls,label,value,sub,attrs){
+  return '<div class="kpi '+cls+'"><div class="label">'+label+'</div><div class="value"'+(attrs||"")+'>'+value+'</div><div class="sub">'+sub+'</div></div>';
 }
 
 function renderCharts(){
@@ -715,22 +961,54 @@ function renderCharts(){
   var catList = Object.keys(cats).map(function(k){return {label:k, usd:cats[k]};})
     .sort(function(a,b){return b.usd-a.usd;});
   var classes = ["c4","","c3","c2","c5","c6"];
-  document.getElementById("catChart").innerHTML = bars(catList, classes);
-  document.getElementById("modelChart").innerHTML = bars(MODEL_SPEND, null);
+  document.getElementById("catChart").innerHTML = bars(catList, classes, totalSave());
+  document.getElementById("modelChart").innerHTML = bars(MODEL_SPEND, null, MONTHLY_BILL);
+  renderAnatomy();
+  renderTicker(catList);
   var top3 = MODEL_SPEND.slice(0,3).reduce(function(s,x){return s+x.usd;},0);
   document.getElementById("modelNote").textContent =
     "The top 3 models are " + Math.round(top3/MONTHLY_BILL*100) + "% of spend, while the whole budget tier is just " +
     Math.round(1900/MONTHLY_BILL*100) + "% — yet most of the recoverable waste is simple work sitting on the expensive models, " +
     "where a budget model or a cache would handle it for a fraction of the price.";
 }
-function bars(list, classes){
+function bars(list, classes, total){
   var max = Math.max.apply(null, list.map(function(x){return x.usd;}));
   return list.map(function(x,i){
     var cls = x.cls !== undefined && x.cls !== null && classes === null ? x.cls : (classes ? classes[i % classes.length] : "");
+    var share = total ? '<small>' + Math.round(x.usd/total*100) + '%</small>' : '';
     return '<div class="bar-row"><span>'+esc(x.label)+'</span>' +
-      '<span class="bar-track"><span class="bar-fill '+cls+'" style="display:block;width:'+Math.max(3,Math.round(x.usd/max*100))+'%"></span></span>' +
-      '<span class="bar-val">'+money(x.usd)+'</span></div>';
+      '<span class="bar-track"><span class="bar-fill '+cls+'" style="display:block;width:'+Math.max(3,Math.round(x.usd/max*100))+'%;animation-delay:'+(i*70)+'ms"></span></span>' +
+      '<span class="bar-val">'+money(x.usd)+share+'</span></div>';
   }).join("");
+}
+var SEG_COLORS = ["#d64541","#5b4bc4","#e8930c","#0e7c86","#0e7c5b","#7c8aa0","#2fbf8f","#94a3b8"];
+function renderAnatomy(){
+  var save = totalSave(), keep = MONTHLY_BILL - save;
+  var segs = MODEL_SPEND.map(function(x,i){
+    var pct = x.usd / MONTHLY_BILL * 100;
+    return '<span class="seg" title="' + esc(x.label) + ' — ' + money(x.usd) + '/mo" style="width:' +
+      pct.toFixed(2) + '%;background:' + SEG_COLORS[i % SEG_COLORS.length] + ';animation-delay:' + (i*70) + 'ms">' +
+      (pct >= 10 ? Math.round(pct) + '%' : '') + '</span>';
+  }).join("");
+  var legend = MODEL_SPEND.map(function(x,i){
+    return '<span><span class="dot" style="background:' + SEG_COLORS[i % SEG_COLORS.length] + '"></span>' +
+      esc(x.label) + ' <b>' + money(x.usd) + '</b></span>';
+  }).join("");
+  document.getElementById("anatomyChart").innerHTML =
+    '<div class="stack" role="img" aria-label="Stacked bar of monthly spend by model">' + segs + '</div>' +
+    '<div class="legend">' + legend + '</div>' +
+    '<div class="stack split" role="img" aria-label="Recoverable versus unavoidable share of the bill">' +
+      '<span class="seg recover" style="width:' + (save/MONTHLY_BILL*100).toFixed(2) + '%">Recoverable ' +
+        money(save) + ' (' + Math.round(save/MONTHLY_BILL*100) + '%)</span>' +
+      '<span class="seg keep" style="width:' + (keep/MONTHLY_BILL*100).toFixed(2) + '%;animation-delay:120ms">Stays ' +
+        money(keep) + ' (' + Math.round(keep/MONTHLY_BILL*100) + '%)</span>' +
+    '</div>';
+}
+function renderTicker(catList){
+  var items = catList.map(function(x){
+    return '<span>' + esc(x.label) + ' — save <b>' + money(x.usd) + '/mo</b></span><i>◆</i>';
+  }).join("");
+  document.getElementById("tickerTrack").innerHTML = items + items;
 }
 
 function visibleFindings(){
@@ -752,12 +1030,15 @@ function visibleFindings(){
   return list;
 }
 
+var firstFindingRender = true;
 function renderFindings(){
   var list = visibleFindings();
   document.getElementById("noResults").hidden = list.length > 0;
-  document.getElementById("findingList").innerHTML = list.map(function(f){
+  var maxSave = Math.max.apply(null, FINDINGS.map(function(x){return x.save;}));
+  var enterCls = firstFindingRender ? " enter" : "";
+  document.getElementById("findingList").innerHTML = list.map(function(f, idx){
     var inPlan = !!plan[f.id], open = !!openDetail[f.id];
-    var html = '<article class="finding'+(inPlan?" in-plan":"")+'">' +
+    var html = '<article class="finding'+(inPlan?" in-plan":"")+enterCls+'" style="animation-delay:'+Math.min(idx,8)*45+'ms">' +
       '<div class="f-top"><div class="f-title"><h3>'+esc(f.title)+'</h3>' +
       '<span class="pill '+f.sev+'">'+f.sev+'</span><span class="pill">'+esc(f.cat)+'</span></div></div>' +
       '<p class="f-desc">'+esc(f.desc)+'</p>' +
@@ -768,6 +1049,10 @@ function renderFindings(){
         '<span>Cost <b>'+money(f.cost)+'/mo</b></span>' +
         '<span class="save">Save '+money(f.save)+'/mo</span>' +
         '<span>Confidence <b>'+f.conf+'%</b></span>' +
+      '</div>' +
+      '<div class="f-meters">' +
+        '<div class="meter"><span>Saving vs biggest leak</span><span class="meter-track"><span class="meter-fill save-fill" style="width:'+Math.round(f.save/maxSave*100)+'%"></span></span><b>'+Math.round(f.save/maxSave*100)+'%</b></div>' +
+        '<div class="meter"><span>Detection confidence</span><span class="meter-track"><span class="meter-fill conf-fill" style="width:'+f.conf+'%"></span></span><b>'+f.conf+'%</b></div>' +
       '</div>' +
       '<div class="f-actions">' +
         '<button type="button" data-plan="'+f.id+'" aria-pressed="'+inPlan+'">'+(inPlan?"✓ In savings plan":"Add to plan")+'</button>' +
@@ -783,12 +1068,19 @@ function renderFindings(){
     }
     return html + '</article>';
   }).join("");
+  firstFindingRender = false;
   renderPlanBar();
 }
+var prevPlanSave = null;
 function renderPlanBar(){
   document.getElementById("planCount").textContent = planCount() + (planCount()===1?" finding":" findings");
   document.getElementById("planSave").textContent = money(planSave()) + "/mo";
   document.getElementById("planYear").textContent = money(planSave()*12) + "/yr";
+  if(prevPlanSave !== null && prevPlanSave !== planSave() && !REDUCED_MOTION){
+    var bar = document.querySelector(".plan-bar");
+    if(bar){ bar.classList.remove("pulse"); void bar.offsetWidth; bar.classList.add("pulse"); }
+  }
+  prevPlanSave = planSave();
   if(typeof renderPredictor === "function") renderPredictor();
 }
 
@@ -837,6 +1129,7 @@ document.getElementById("planClear").addEventListener("click", function(){
     "with standard list prices per 1M tokens. Set your monthly volume to see what each model would cost you; " +
     "the gap between flagship and budget is usually 20–100×.";
 })();
+var firstModelRender = true;
 function renderModels(){
   var q = document.getElementById("modelSearch").value.trim().toLowerCase();
   var prov = document.getElementById("providerFilter").value;
@@ -857,13 +1150,16 @@ function renderModels(){
     return blended(a) - blended(b);
   });
   document.getElementById("noModels").hidden = list.length > 0;
-  document.getElementById("modelList").innerHTML = list.map(function(m){
+  var enterCls = firstModelRender ? " enter" : "";
+  document.getElementById("modelList").innerHTML = list.map(function(m, idx){
     var est = m.inp === null ? "per image" : money(volIn*m.inp + volOut*(m.out||0)) + "/mo";
-    return '<div class="model-row">' +
+    return '<div class="model-row'+enterCls+'" style="animation-delay:'+Math.min(idx,14)*28+'ms">' +
       '<div class="m-main"><span class="m-name">'+esc(m.name)+'</span> ' +
         '<span class="pill tier-'+m.tier+'">'+m.tier+'</span> <span class="pill">'+esc(m.provider)+'</span>' +
         '<div class="m-id">'+esc(m.id)+'</div>' +
-        (m.note ? '<div class="m-note">'+esc(m.note)+'</div>' : '') + '</div>' +
+        (m.note ? '<div class="m-note">'+esc(m.note)+'</div>' : '') +
+        (m.inp === null ? '' : '<div class="price-meter" title="Blended price position, log scale — longer bar = pricier"><span class="pm-'+m.tier+'" style="width:'+priceMeterWidth(m)+'%"></span></div>') +
+        '</div>' +
       '<span class="num"><small>Input /1M</small>'+priceFmt(m.inp)+'</span>' +
       '<span class="num"><small>Cached /1M</small>'+priceFmt(m.cached)+'</span>' +
       '<span class="num"><small>Output /1M</small>'+priceFmt(m.out)+'</span>' +
@@ -871,6 +1167,7 @@ function renderModels(){
       '<span class="num"><small>Est. / month</small><b>'+est+'</b></span>' +
       '</div>';
   }).join("");
+  firstModelRender = false;
 }
 ["modelSearch","providerFilter","tierFilter","modelSort","volIn","volOut"].forEach(function(id){
   document.getElementById(id).addEventListener("input", renderModels);
@@ -933,6 +1230,7 @@ function renderSim(){
   var loopShare = Math.max(0, Math.min(1, (214 - loop) / (214 - 10))); /* 214 = worst run today */
   var save = dupMax * (cache/95) + overMax * (route/100) + loopMax * loopShare + ctxMax * (ctx/80);
   document.getElementById("simSave").textContent = money(save) + "/mo";
+  document.getElementById("simGauge").style.width = Math.min(100, save / MONTHLY_BILL * 100) + "%";
   document.getElementById("simSub").textContent =
     money(save*12) + " a year — " + Math.round(save/MONTHLY_BILL*100) + "% off the current " + money(MONTHLY_BILL) +
     "/mo bill, from these four levers alone.";
@@ -1324,7 +1622,7 @@ function renderDiet(){
   var bar = function(label, val, cls){
     var w = before > 0 ? Math.max(3, Math.round(val / before * 100)) : 0;
     return '<div class="bar-row"><span>' + label + '</span>' +
-      '<span class="bar-track"><span class="bar-fill ' + cls + '" style="display:block;width:' + w + '%"></span></span>' +
+      '<span class="bar-track"><span class="bar-fill ' + cls + '" style="display:block;width:' + w + '%;animation-delay:' + (cls === "c5" ? 140 : 0) + 'ms"></span></span>' +
       '<span class="bar-val">' + val.toLocaleString("en-US") + ' tok</span></div>';
   };
   var cutLabels = [
@@ -1387,6 +1685,7 @@ document.getElementById("dietSample").addEventListener("click", function(){
 
 /* ---------- Bill Shock Predictor ---------- */
 var predApplyPlan = false;
+var predAnimated = false;
 function projectBill(spent, elapsed, days, growthPct, dailySaving){
   var g = growthPct / 100;
   var base = Math.abs(g) < 1e-9 ? spent / elapsed
@@ -1473,10 +1772,22 @@ function renderPredictor(){
   };
   var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative spend chart: forecast ' +
     money(p.forecast) + ' against budget ' + money(budget) + '">';
+  [0.25, 0.5, 0.75].forEach(function(fr){
+    var gv = maxY * fr;
+    svg += '<line x1="' + padL + '" y1="' + y(gv) + '" x2="' + x(days) + '" y2="' + y(gv) +
+      '" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>';
+    svg += '<text x="' + padL + '" y="' + (y(gv) - 4) + '">' + money(gv) + '</text>';
+  });
+  svg += '<rect x="' + padL + '" y="' + padT + '" width="' + (x(days) - padL) + '" height="' +
+    Math.max(0, y(budget) - padT) + '" fill="var(--danger)" opacity="0.05"/>';
+  svg += '<polygon' + (predAnimated ? '' : ' class="fade-area"') + ' fill="' +
+    (over > 0 ? "var(--danger)" : "var(--accent)") + '" opacity="0.10" points="' + pts(0, days) +
+    ' ' + x(days).toFixed(1) + ',' + y(0).toFixed(1) + ' ' + padL + ',' + y(0).toFixed(1) + '"/>';
   svg += '<line x1="' + padL + '" y1="' + y(budget) + '" x2="' + x(days) + '" y2="' + y(budget) +
     '" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="5 4"/>';
   svg += '<text x="' + (x(days) + 6) + '" y="' + (y(budget) + 4) + '">budget ' + money(budget) + '</text>';
-  svg += '<polyline fill="none" stroke="var(--violet)" stroke-width="2.5" points="' + pts(0, elapsed) + '"/>';
+  svg += '<polyline' + (predAnimated ? '' : ' class="draw-line" pathLength="100"') +
+    ' fill="none" stroke="var(--violet)" stroke-width="2.5" points="' + pts(0, elapsed) + '"/>';
   if(elapsed < days){
     svg += '<polyline fill="none" stroke="' + (over > 0 ? "var(--danger)" : "var(--accent)") +
       '" stroke-width="2.5" stroke-dasharray="6 4" points="' + pts(elapsed, days) + '"/>';
@@ -1492,6 +1803,7 @@ function renderPredictor(){
   svg += '<text x="' + (x(days) - 34) + '" y="' + (H - 6) + '">day ' + days + '</text>';
   svg += '</svg>';
   document.getElementById("predChart").innerHTML = svg;
+  predAnimated = true;
   /* scenarios */
   var scen = [
     ["Growth stops (0%/day)", projectBill(spent, elapsed, days, 0, planDaily)],
@@ -1557,6 +1869,38 @@ function renderGuard(){
 document.getElementById("copyGuard").addEventListener("click", function(){
   copyText(document.getElementById("guardOut").textContent, "Guardrail config copied.");
 });
+
+/* ---------- scroll reveal + active nav ---------- */
+(function(){
+  var targets = document.querySelectorAll(".card, .step, .rule, .sec-head");
+  if(REDUCED_MOTION || !("IntersectionObserver" in window)){
+    targets.forEach(function(el){ el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, {threshold: 0.1, rootMargin: "0px 0px -6% 0px"});
+    targets.forEach(function(el){ el.classList.add("reveal"); io.observe(el); });
+  }
+  if("IntersectionObserver" in window){
+    var links = {};
+    document.querySelectorAll(".jumpnav a").forEach(function(a){
+      links[a.getAttribute("href").slice(1)] = a;
+    });
+    var navIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting && links[en.target.id]){
+          Object.keys(links).forEach(function(k){ links[k].classList.remove("active"); });
+          links[en.target.id].classList.add("active");
+        }
+      });
+    }, {rootMargin: "-30% 0px -60% 0px"});
+    document.querySelectorAll("section[id]").forEach(function(sec){
+      if(links[sec.id]) navIo.observe(sec);
+    });
+  }
+})();
 
 /* ---------- init ---------- */
 renderKpis(); renderCharts(); renderFindings(); renderSim(); renderGuard(); renderModels(); renderDiet(); renderPredictor();
